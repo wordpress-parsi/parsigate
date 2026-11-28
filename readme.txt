@@ -5,7 +5,7 @@ Tags: woocommerce, payment, gateway, درگاه, ووکامرس
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -381,6 +381,10 @@ Yes. Parsigate is open-source and free to use under the GPLv2 license.
 5. Card to Card: the uploaded receipt on the order screen; the order is put on hold for your review.
 
 == Changelog ==
+
+= 1.2.3 =
+* Fix: SnappPay: the payment request was rejected with "couldn't deserialize the request body because of wrong JSON structure" (HTTP 400). The request now follows SnappPay's official structure: the cart is sent as a list, amounts are whole Rials (without double currency conversion), product categories are included and the mobile number is sent as +98XXXXXXXXXX.
+* Fix: SnappPay: payments are now settled after verification, as SnappPay requires.
 
 = 1.2.2 =
 * Security: Pasargad, Saman, Iran Kish, ZarinPal, ZarinPlus, PayPing, Aqaye Pardakht, Shepa, DigiPay, Azkivam and Tara payments are now verified only for the order they were started for.

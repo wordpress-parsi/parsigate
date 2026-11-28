@@ -1174,37 +1174,63 @@ class Gateways
                     ],
                     'pay' => function ($amount, $order, $option, $callback_url, $class) {
 
-                        // Mobile
-                        $mobile = $order->get_billing_phone();
-                        if (empty($mobile)) {
-                            return new \WP_Error('invalid_token', __('mobile is required !', 'parsigate'));
-                        }
+                        // Mobile: SnappPay expects +98XXXXXXXXXX. Like SnappPay's own plugin, it is
+                        // only sent when it is a valid Iranian mobile; SnappPay asks for it otherwise.
+                        $mobile = SnappPay::normalize_mobile((string)$order->get_billing_phone());
 
                         // Get Token
                         $tokens = new Tokens('snapppay');
 
-                        // Get Cart List
-                        $cart_list = [
-                            'cartId' => $order->get_id(),
-                            'totalAmount' => WooCommerce::price($amount, $order, 'snapppay'),
-                        ];
+                        // All amounts are whole Rials. $amount is already converted to Rial.
+                        $to_rial = function ($value) use ($order) {
+                            return (int)round((float)WooCommerce::price((float)$value, $order, 'snapppay'));
+                        };
+
+                        $amount = (int)round((float)$amount);
+                        $discount = $to_rial($order->get_discount_total());
+
+                        // Cart items: unit price before discount (the discount is sent separately)
                         $items = [];
-                        foreach ($order->get_items() as $item_id => $item) {
+                        foreach ($order->get_items() as $item) {
                             $product = $item->get_product();
-                            $item_params = [
-                                "name" => $item->get_name(),
-                                "count" => $item->get_quantity(),
-                                "amount" => WooCommerce::price($product->get_price('edit'), $order, 'snapppay'),
-                                "id" => $product->get_id()
+                            $count = max(1, (int)$item->get_quantity());
+                            $category = __('General', 'parsigate');
+                            $product_id = $product ? $product->get_id() : (int)$item->get_product_id();
+                            $category_ids = $product ? $product->get_category_ids() : [];
+                            if (empty($category_ids) && $product && $product->get_parent_id()) {
+                                $parent = wc_get_product($product->get_parent_id());
+                                $category_ids = $parent ? $parent->get_category_ids() : [];
+                            }
+                            if (!empty($category_ids)) {
+                                $term = get_term((int)$category_ids[0], 'product_cat');
+                                if ($term && !is_wp_error($term)) {
+                                    $category = $term->name;
+                                }
+                            }
+
+                            $items[] = [
+                                'id' => (int)$product_id,
+                                'name' => wp_strip_all_tags($item->get_name()),
+                                'count' => $count,
+                                'amount' => (int)round($to_rial($item->get_subtotal()) / $count),
+                                'category' => $category,
                             ];
-                            $items[] = $item_params;
                         }
-                        $cart_list['cartItems'] = $items;
-                        $order_data = $order->get_data();
-                        $cart_list['taxAmount'] = false === empty($order_data['total_tax']) ? WooCommerce::price($order_data['total_tax'], $order, 'snapppay') : 0;
-                        $cart_list['shippingAmount'] = false === empty($order_data['shipping_total']) ? WooCommerce::price($order_data['shipping_total'], $order, 'snapppay') : 0;
-                        $cart_list['isShipmentIncluded'] = (int)$cart_list['shippingAmount'] > 0;
-                        $cart_list['isTaxIncluded'] = (int)$cart_list['taxAmount'] > 0;
+
+                        $tax = $to_rial($order->get_total_tax());
+                        $shipping = $to_rial($order->get_shipping_total());
+
+                        // Same structure as SnappPay's official WooCommerce plugin (v1.4.1):
+                        // totalAmount is the order total, the discount is sent separately.
+                        $cart = [
+                            'cartId' => (int)$order->get_id(),
+                            'cartItems' => $items,
+                            'isShipmentIncluded' => $shipping > 0,
+                            'shippingAmount' => $shipping,
+                            'isTaxIncluded' => $tax > 0,
+                            'taxAmount' => $tax,
+                            'totalAmount' => $amount,
+                        ];
 
                         // Return
                         return [
@@ -1215,8 +1241,9 @@ class Gateways
                             'paymentMethodTypeDto' => 'INSTALLMENT',
                             'transactionId' => time() . '-' . $order->get_id(),
                             'returnURL' => $callback_url,
-                            'cartList' => $cart_list,
-                            'discountAmount' => ((int)$order_data['discount_total'] > 0 ? WooCommerce::price($order_data['discount_total'], $order, 'snapppay') : 0)
+                            // cartList is a list of carts, not a single cart object
+                            'cartList' => [$cart],
+                            'discountAmount' => $discount
                         ];
                     },
                     'verify' => function ($amount, $order, $option, $class, $request) {
