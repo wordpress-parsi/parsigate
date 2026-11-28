@@ -385,6 +385,8 @@ Yes. Parsigate is open-source and free to use under the GPLv2 license.
 = 1.2.3 =
 * Fix: SnappPay: the payment request was rejected with "couldn't deserialize the request body because of wrong JSON structure" (HTTP 400). The request now follows SnappPay's official structure: the cart is sent as a list, amounts are whole Rials (without double currency conversion), product categories are included and the mobile number is sent as +98XXXXXXXXXX.
 * Fix: SnappPay: payments are now settled after verification, as SnappPay requires.
+* Fix: Melli: an invalid (non-JSON) response from the bank during verification no longer causes a fatal error.
+* Fix: Saderat: unknown error codes from the bank no longer cause a PHP warning.
 
 = 1.2.2 =
 * Security: Pasargad, Saman, Iran Kish, ZarinPal, ZarinPlus, PayPing, Aqaye Pardakht, Shepa, DigiPay, Azkivam and Tara payments are now verified only for the order they were started for.
