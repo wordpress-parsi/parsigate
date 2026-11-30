@@ -84,7 +84,7 @@ class ZarinPal extends Base
         }
 
         // Setup Errors
-        $error_messages = !empty($json['errors']['message']) ? $json['errors']['message'] : $json['data']['message'];
+        $error_messages = !empty($json['errors']['message']) ? $json['errors']['message'] : ( $json['data']['message'] ?? null );
 
         // Error
         return $this->error(
@@ -180,7 +180,7 @@ class ZarinPal extends Base
         }
 
         // Setup Errors
-        $error_messages = !empty($json['errors']['message']) ? $json['errors']['message'] : $json['data']['message'];
+        $error_messages = !empty($json['errors']['message']) ? $json['errors']['message'] : ( $json['data']['message'] ?? null );
 
         // Error
         return $this->error(
