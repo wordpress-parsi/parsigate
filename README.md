@@ -75,6 +75,7 @@ Parsigate is a free and open-source WooCommerce plugin that supports multiple Ir
 - Jibit
 - ParsPal
 - Vandar
+- PayStar
 
 ### Offline Gateway
 - Card to Card

@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Parsi Gate\n"
-"POT-Creation-Date: 2026-09-29 11:04+0330\n"
-"PO-Revision-Date: 2026-10-31 02:30+0100\n"
+"POT-Creation-Date: 2026-12-01 11:29+0330\n"
+"PO-Revision-Date: 2026-12-01 11:34+0330\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fa_IR\n"
@@ -22,360 +22,408 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-0: *.js\n"
 
 #. translators: %1$s is the plugin name (Parsigate), %2$s is the required plugin name
-#: ParsiGate.php:148
+#: ParsiGate.php:153
 #, php-format
 msgid "%1$s plugin requires %2$s plugin to function properly."
 msgstr "افزونه %1$s نیازمند افزونه %2$s برای اجرا می باشد."
 
 #. Plugin Name of the plugin/theme
-#: ParsiGate.php:149
+#: ParsiGate.php:154
 msgid "Parsigate"
 msgstr "پارسی گیت"
 
 #. translators: %1$s is the required plugin name, %2$s is the minimum required version
-#: ParsiGate.php:162
+#: ParsiGate.php:167
 #, php-format
 msgid "Please update %1$s to version %2$s or later to access all features."
 msgstr ""
 "لطفا افزونه  %1$s به نسخه ی %2$s یا بالاتر جهت دسترسی به تمامی امکانات "
 "بروزرسانی نمایید.."
 
-#: ParsiGate.php:171 ParsiGate.php:216
+#: ParsiGate.php:176 ParsiGate.php:221
 msgid "Download from WordPress"
 msgstr "دانلود از مخزن وردپرس"
 
-#: ParsiGate.php:178
+#: ParsiGate.php:183
 msgid "Update directly"
 msgstr "بروزرسانی  بطور مستقیم"
 
 #. translators: %s is the required plugin name
-#: ParsiGate.php:189
+#: ParsiGate.php:194
 #, php-format
 msgid "Please activate %s plugin to access all features."
 msgstr ""
 "لطفا افزونه %s  را نصب و فعال کنید تا به همه ی امکانات دسترسی داشته باشید."
 
-#: ParsiGate.php:197
+#: ParsiGate.php:202
 msgid "Activate"
 msgstr "فعال‌سازی"
 
 #. translators: %s is the required plugin name
-#: ParsiGate.php:208
+#: ParsiGate.php:213
 #, php-format
 msgid "Please install and activate %s plugin first to access all features."
 msgstr ""
 "لطفا افزونه %s  را نصب و فعال کنید تا به همه ی امکانات دسترسی داشته باشید."
 
-#: ParsiGate.php:223
+#: ParsiGate.php:228
 msgid "Install directly"
 msgstr "دانلود بطور مستقیم"
 
-#: inc/Gateway.php:86
+#: inc/Gateway.php:88
 msgid "Gateway class not found"
 msgstr "کلاس درگاه یافت نشد"
 
-#: inc/Gateways.php:40
+#: inc/Gateways.php:42
 msgid "Bank Gateway"
 msgstr "درگاه بانک"
 
-#: inc/Gateways.php:41
+#: inc/Gateways.php:43
 msgid "Intermediary Gateway"
 msgstr "درگاه واسط"
 
-#: inc/Gateways.php:42
+#: inc/Gateways.php:44
 msgid "Installment Gateway"
 msgstr "درگاه اعتباری"
 
-#: inc/Gateways.php:43
+#: inc/Gateways.php:45
 msgid "Offline Gateway"
 msgstr "درگاه آفلاین"
 
-#: inc/Gateways.php:55
+#: inc/Gateways.php:57
 msgid "Parsian"
 msgstr "پارسیان"
 
-#: inc/Gateways.php:60 inc/Gateways.php:246
+#: inc/Gateways.php:62 inc/Gateways.php:261
 msgid ""
 "Note: To activate the Gateway, the SoapClient module must be enabled in your "
 "host's PHP settings."
 msgstr ""
 "توجه: جهت فعال سازی این درگاه نیاز به ماژول SoapClient در PHP هاست خود دارید."
 
-#: inc/Gateways.php:65 inc/Gateways.php:331 inc/Gateways.php:382
-#: inc/Gateways.php:571 inc/Gateways.php:620 inc/Gateways.php:1327
+#: inc/Gateways.php:67 inc/Gateways.php:359 inc/Gateways.php:416
+#: inc/Gateways.php:610 inc/Gateways.php:664 inc/Gateways.php:1576
 msgid "Merchant ID"
 msgstr "کد درگاه"
 
-#: inc/Gateways.php:68 inc/Gateways.php:334 inc/Gateways.php:385
-#: inc/Gateways.php:574 inc/Gateways.php:623 inc/Gateways.php:1330
+#: inc/Gateways.php:70 inc/Gateways.php:362 inc/Gateways.php:419
+#: inc/Gateways.php:613 inc/Gateways.php:667 inc/Gateways.php:1579
 msgid "Please enter the gateway merchant id."
 msgstr "لطفا کد مرچنت درگاه خود را وارد نمایید."
 
-#: inc/Gateways.php:95
+#: inc/Gateways.php:103
 msgid "Pasargad"
 msgstr "پاسارگاد"
 
-#: inc/Gateways.php:125 inc/Gateways.php:197 inc/Gateways.php:251
-#: inc/Gateways.php:323 inc/Gateways.php:447 inc/Gateways.php:494
-#: inc/Gateways.php:1215
+#: inc/Gateways.php:133 inc/Gateways.php:211 inc/Gateways.php:266
+#: inc/Gateways.php:351 inc/Gateways.php:481 inc/Gateways.php:528
+#: inc/Gateways.php:1459
 msgid "Terminal No."
 msgstr "شماره ترمینال."
 
-#: inc/Gateways.php:128 inc/Gateways.php:200 inc/Gateways.php:254
-#: inc/Gateways.php:326 inc/Gateways.php:451 inc/Gateways.php:497
-#: inc/Gateways.php:1218
+#: inc/Gateways.php:136 inc/Gateways.php:214 inc/Gateways.php:269
+#: inc/Gateways.php:354 inc/Gateways.php:485 inc/Gateways.php:531
+#: inc/Gateways.php:1462
 msgid "Please enter the gateway terminal number."
 msgstr "لطفا شناسه ترمینال درگاه خود را وارد نمایید."
 
-#: inc/Gateways.php:133 inc/Gateways.php:259 inc/Gateways.php:390
-#: inc/Gateways.php:1014 inc/Gateways.php:1143 inc/Gateways.php:1335
+#: inc/Gateways.php:141 inc/Gateways.php:274 inc/Gateways.php:424
+#: inc/Gateways.php:1229 inc/Gateways.php:1385 inc/Gateways.php:1584
 msgid "Username"
 msgstr "نام کاربری"
 
-#: inc/Gateways.php:140 inc/Gateways.php:266 inc/Gateways.php:398
-#: inc/Gateways.php:502 inc/Gateways.php:1022 inc/Gateways.php:1151
-#: inc/Gateways.php:1343
+#: inc/Gateways.php:148 inc/Gateways.php:281 inc/Gateways.php:432
+#: inc/Gateways.php:536 inc/Gateways.php:1237 inc/Gateways.php:1393
+#: inc/Gateways.php:1592
 msgid "Password"
 msgstr "رمز عبور"
 
-#: inc/Gateways.php:143 inc/Gateways.php:401 inc/Gateways.php:505
-#: inc/Gateways.php:1025 inc/Gateways.php:1154 inc/Gateways.php:1346
+#: inc/Gateways.php:151 inc/Gateways.php:435 inc/Gateways.php:539
+#: inc/Gateways.php:1240 inc/Gateways.php:1396 inc/Gateways.php:1595
 msgid "Please enter the gateway password."
 msgstr "لطفا رمز عبور درگاه خود را وارد کنید."
 
-#: inc/Gateways.php:188
+#: inc/Gateways.php:202
 msgid "Saman (Sep)"
 msgstr "سامان (سپ)"
 
-#: inc/Gateways.php:241
+#: inc/Gateways.php:256
 msgid "Mellat (BehPardakht)"
 msgstr "ملت (به پرداخت)"
 
-#: inc/Gateways.php:313
+#: inc/Gateways.php:341
 msgid "Melli (Sadad)"
 msgstr "ملی (سداد)"
 
-#: inc/Gateways.php:318 inc/Gateways.php:489 inc/Gateways.php:1210
+#: inc/Gateways.php:346 inc/Gateways.php:523 inc/Gateways.php:1454
 msgid ""
 "Note: To activate the Gateway, the OpenSSL module must be enabled in your "
 "host's PHP settings."
 msgstr ""
 "توجه: جهت فعال سازی این درگاه نیاز به ماژول OpenSSL در PHP هاست خود دارید."
 
-#: inc/Gateways.php:339
+#: inc/Gateways.php:367
 msgid "Gateway Key"
 msgstr "کلید درگاه"
 
-#: inc/Gateways.php:373
+#: inc/Gateways.php:407
 msgid "Asan Pardakht"
 msgstr "آسان پرداخت"
 
-#: inc/Gateways.php:393 inc/Gateways.php:1017 inc/Gateways.php:1146
-#: inc/Gateways.php:1338
+#: inc/Gateways.php:427 inc/Gateways.php:1232 inc/Gateways.php:1388
+#: inc/Gateways.php:1587
 msgid "Please enter the gateway username."
 msgstr "لطفا نام کاربری درگاه خود را وارد کنید."
 
-#: inc/Gateways.php:438
+#: inc/Gateways.php:472
 msgid "Saderat (Sepehr)"
 msgstr "صادرات (سپهر)"
 
-#: inc/Gateways.php:484
+#: inc/Gateways.php:518
 msgid "Iran Kish"
 msgstr "ایران کیش"
 
-#: inc/Gateways.php:510
+#: inc/Gateways.php:544
 msgid "Acceptor Id"
 msgstr "کلید پذیرنده"
 
-#: inc/Gateways.php:513
+#: inc/Gateways.php:547
 msgid "Please enter the gateway acceptor Id."
 msgstr "لطفا کلید پذیرنده درگاه را وارد کنید."
 
-#: inc/Gateways.php:518
+#: inc/Gateways.php:552
 msgid "Public Key"
 msgstr "کلید عمومی"
 
-#: inc/Gateways.php:521
+#: inc/Gateways.php:555
 msgid "Please enter the gateway public key."
 msgstr "لطفا کلید عمومی درگاه خود را وارد کنید."
 
-#: inc/Gateways.php:562
+#: inc/Gateways.php:601
 msgid "ZarinPal"
 msgstr "زرین پال"
 
-#: inc/Gateways.php:611
+#: inc/Gateways.php:655
 msgid "Zibal"
 msgstr "زیبال"
 
-#: inc/Gateways.php:656
+#: inc/Gateways.php:710
 msgid "PayPing"
 msgstr "پی پینگ"
 
-#: inc/Gateways.php:664
+#: inc/Gateways.php:718
 msgid "Token"
 msgstr "توکن"
 
-#: inc/Gateways.php:726
-msgid "ParsPal"
-msgstr "پارس پال"
+#: inc/Gateways.php:787
+msgid "Vandar"
+msgstr "وندار"
 
-#: inc/Gateways.php:735 inc/Gateways.php:1223
+#: inc/Gateways.php:796 inc/Gateways.php:862 inc/Gateways.php:1467
 msgid "API Key"
 msgstr "کلید وب سرویس"
 
-#: inc/Gateways.php:738
+#: inc/Gateways.php:799
+msgid "Enter the Vandar IPG API key."
+msgstr "کلید API درگاه وندار (IPG) را وارد کنید."
+
+#: inc/Gateways.php:838
+msgid "Invalid Vandar callback token."
+msgstr "توکن بازگشتی وندار نامعتبر است."
+
+#: inc/Gateways.php:853
+msgid "ParsPal"
+msgstr "پارس پال"
+
+#: inc/Gateways.php:865
 msgid "Please enter the gateway API Key"
 msgstr "لطفا apiKey وب سرویس درگاه را وارد کنید."
 
-#: inc/Gateways.php:778
-msgid "AqayePardakht"
-msgstr "آقای پرداخت"
-
-#: inc/Gateways.php:787
-msgid "Pin"
-msgstr "پین"
-
-#: inc/Gateways.php:823
-msgid "Shepa"
-msgstr "شپا"
-
-#: inc/Gateways.php:832
-msgid "API Token"
-msgstr "توکن وب سرویس"
-
-#: inc/Gateways.php:867
-msgid "Jibit"
-msgstr "جیبیت"
-
-#: inc/Gateways.php:898
-msgid "apiKey"
-msgstr ""
-
-#: inc/Gateways.php:901
-msgid "Please enter the gateway apiKey."
-msgstr "لطفا apiKey وب سرویس درگاه را وارد کنید."
-
-#: inc/Gateways.php:906
-msgid "secretKey"
+#: inc/Gateways.php:905
+msgid "PayStar"
 msgstr ""
 
 #: inc/Gateways.php:909
+msgid ""
+"Note: To activate the Gateway, the Hash (hash_hmac) module must be enabled "
+"in your host's PHP settings."
+msgstr ""
+"توجه: برای فعال‌سازی درگاه، ماژول Hash (hash_hmac) باید در تنظیمات PHP هاست "
+"شما فعال باشد."
+
+#: inc/Gateways.php:914
+msgid "Gateway ID"
+msgstr "شناسه درگاه"
+
+#: inc/Gateways.php:917
+msgid "Please enter the gateway ID"
+msgstr "لطفا gateway id وب سرویس درگاه را وارد کنید."
+
+#: inc/Gateways.php:922
+msgid "Sign Key"
+msgstr "کلید ساین"
+
+#: inc/Gateways.php:925
+msgid "Please enter the sign key"
+msgstr "لطفا کلید ساین وب سرویس درگاه را وارد کنید."
+
+#: inc/Gateways.php:974
+msgid "AqayePardakht"
+msgstr "آقای پرداخت"
+
+#: inc/Gateways.php:983
+msgid "Pin"
+msgstr "پین"
+
+#: inc/Gateways.php:1024
+msgid "Shepa"
+msgstr "شپا"
+
+#: inc/Gateways.php:1033
+msgid "API Token"
+msgstr "توکن وب سرویس"
+
+#: inc/Gateways.php:1073
+msgid "Jibit"
+msgstr "جیبیت"
+
+#: inc/Gateways.php:1104
+msgid "apiKey"
+msgstr ""
+
+#: inc/Gateways.php:1107
+msgid "Please enter the gateway apiKey."
+msgstr "لطفا apiKey وب سرویس درگاه را وارد کنید."
+
+#: inc/Gateways.php:1112
+msgid "secretKey"
+msgstr ""
+
+#: inc/Gateways.php:1115
 msgid "Please enter the gateway secretKey."
 msgstr "لطفا secretKey درگاه خود را وارد کنید."
 
-#: inc/Gateways.php:966
+#: inc/Gateways.php:1162
+msgid "Invalid Jibit callback."
+msgstr "اطلاعات بازگشتی جیبیت نامعتبر است."
+
+#: inc/Gateways.php:1181
 msgid "SnappPay"
 msgstr "اسنپ پی"
 
-#: inc/Gateways.php:998 inc/Gateways.php:1127
+#: inc/Gateways.php:1213 inc/Gateways.php:1369
 msgid "Client ID"
 msgstr "شناسه کلاینت"
 
-#: inc/Gateways.php:1001 inc/Gateways.php:1130
+#: inc/Gateways.php:1216 inc/Gateways.php:1372
 msgid "Please enter the gateway client id."
 msgstr "لطفا شناسه کلایت درگاه خود را وارد کنید."
 
-#: inc/Gateways.php:1006 inc/Gateways.php:1135
+#: inc/Gateways.php:1221 inc/Gateways.php:1377
 msgid "Client Secret"
 msgstr "کلید خصوصی کلاینت"
 
-#: inc/Gateways.php:1009 inc/Gateways.php:1138
+#: inc/Gateways.php:1224 inc/Gateways.php:1380
 msgid "Please enter the gateway client secret."
 msgstr "لطفا کلید خصوصی کلاینت خود را وارد کنید."
 
-#: inc/Gateways.php:1035 inc/Gateways.php:1356
-msgid "mobile is required !"
-msgstr "موبایل الزامی هست !"
+#: inc/Gateways.php:1267
+msgid "General"
+msgstr ""
 
-#: inc/Gateways.php:1094
+#: inc/Gateways.php:1336
 msgid "DigiPay"
 msgstr "دیجی پی"
 
-#: inc/Gateways.php:1205
+#: inc/Gateways.php:1449
 msgid "Azkivam"
 msgstr "از کی وام"
 
-#: inc/Gateways.php:1226
+#: inc/Gateways.php:1470
 msgid "Please enter the gateway api key."
 msgstr "لطفا کلید وب سرویس درگاه را وارد کنید."
 
-#: inc/Gateways.php:1231
+#: inc/Gateways.php:1475
 msgid "API Url"
 msgstr "آدرس وب سرویس"
 
-#: inc/Gateways.php:1234
+#: inc/Gateways.php:1478
 msgid "Please enter the gateway api url."
 msgstr "لطفا آدرس وب سرویس درگاه را وارد کنید."
 
-#: inc/Gateways.php:1260 inc/Gateways.php:1395
+#: inc/Gateways.php:1504 inc/Gateways.php:1644
 msgid "Shipping Cost"
 msgstr "هزینه حمل و نقل"
 
-#: inc/Gateways.php:1296
+#: inc/Gateways.php:1545
 msgid "Tara"
 msgstr "تارا"
 
-#: inc/Gateways.php:1379
+#: inc/Gateways.php:1605
+msgid "mobile is required !"
+msgstr "موبایل الزامی هست !"
+
+#: inc/Gateways.php:1628
 msgid "Buy online from: "
 msgstr "خرید آنلاین از: "
 
-#: inc/Gateways.php:1385
+#: inc/Gateways.php:1634
 msgid "Other"
 msgstr "دیگر"
 
-#: inc/Gateways.php:1401
+#: inc/Gateways.php:1650
 msgid "Shipping"
 msgstr "هزینه حمل و نقل"
 
-#: inc/Gateways.php:1446
+#: inc/Gateways.php:1700
 msgid "ZarinPlus"
 msgstr "زرین پلاس"
 
-#: inc/Gateways.php:1454 inc/compatibility/ZarinPlus.php:91
+#: inc/Gateways.php:1708 inc/compatibility/ZarinPlus.php:91
 msgid "Merchant token"
 msgstr "توکن فروشنده"
 
-#: inc/Gateways.php:1457 inc/compatibility/ZarinPlus.php:94
+#: inc/Gateways.php:1711 inc/compatibility/ZarinPlus.php:94
 msgid "Please enter the gateway merchant token."
 msgstr "لطفا توکن فروشنده را وارد نمایید."
 
-#: inc/Gateways.php:1489
+#: inc/Gateways.php:1749
 msgid "Card To Card"
 msgstr "کارت به کارت"
 
-#: inc/Gateways.php:1498 inc/templates/cardtocard-gateway.php:26
+#: inc/Gateways.php:1758 inc/templates/cardtocard-gateway.php:26
 msgid "Full Name / Company Name"
 msgstr "نام کامل / نام شرکت"
 
-#: inc/Gateways.php:1503 inc/templates/cardtocard-gateway.php:30
+#: inc/Gateways.php:1763 inc/templates/cardtocard-gateway.php:30
 msgid "Bank Name"
 msgstr "نام بانک"
 
-#: inc/Gateways.php:1508 inc/templates/cardtocard-gateway.php:27
+#: inc/Gateways.php:1768 inc/templates/cardtocard-gateway.php:27
 msgid "Bank Account Number"
 msgstr "شماره حساب بانکی"
 
-#: inc/Gateways.php:1514 inc/templates/cardtocard-gateway.php:28
+#: inc/Gateways.php:1774 inc/templates/cardtocard-gateway.php:28
 msgid "IBAN"
 msgstr "شماره شباء"
 
-#: inc/Gateways.php:1516
+#: inc/Gateways.php:1776
 msgid "Example: IR..."
 msgstr "مثلا: IR"
 
-#: inc/Gateways.php:1521 inc/templates/cardtocard-gateway.php:29
+#: inc/Gateways.php:1781 inc/templates/cardtocard-gateway.php:29
 msgid "Card Number"
 msgstr "شماره کارت"
 
-#: inc/Gateways.php:1527
+#: inc/Gateways.php:1787
 msgid "Max Image size (MB)"
 msgstr "حداکثر حجم عکس (مگابایت)"
 
-#: inc/Gateways.php:1533
+#: inc/Gateways.php:1793
 msgid "Instructions for the Information Form"
 msgstr "دستورالعمل‌های مربوط به فرم اطلاعات"
 
-#: inc/Gateways.php:1535
+#: inc/Gateways.php:1795
 msgid ""
 "Please transfer the desired amount using the bank information below, then "
 "attach the payment receipt."
@@ -383,117 +431,130 @@ msgstr ""
 "لطفاً مبلغ مورد نظر را با استفاده از اطلاعات بانکی زیر انتقال دهید، سپس رسید "
 "پرداخت را پیوست کنید."
 
-#: inc/Gateways.php:1539
+#: inc/Gateways.php:1799
 msgid "Message After Receipt Submission"
 msgstr "پیام پس از ارسال رسید"
 
-#: inc/Gateways.php:1541
+#: inc/Gateways.php:1801
 msgid ""
 "Your payment information has been received and will be reviewed shortly."
 msgstr "اطلاعات پرداخت شما دریافت شد و به‌زودی بررسی خواهد شد."
 
-#: inc/Gateways.php:1561 inc/compatibility/Test.php:57
+#: inc/Gateways.php:1821 inc/compatibility/Test.php:57
 #: inc/templates/test-gateway.php:8
 msgid "Test Gateway"
 msgstr "درگاه تست"
 
-#: inc/Option.php:73
+#: inc/Gateways.php:1896 inc/gateways/DigiPay.php:242 inc/gateways/Sep.php:163
+msgid "This payment does not belong to this order."
+msgstr ""
+
+#: inc/LegacyParsidateGateways.php:151 inc/LegacyParsidateGateways.php:171
+#: inc/WC_Gateway.php:524 inc/WC_Gateway.php:530 inc/WC_Gateway.php:599
+msgid "Invalid order id."
+msgstr "شناسه سفارش نامعتبر است."
+
+#: inc/Option.php:76 inc/Option.php:178 inc/Option.php:179
 msgid "Settings"
 msgstr "تنظیمات"
 
-#: inc/Option.php:128
+#: inc/Option.php:115
+msgid "Settings saved."
+msgstr "تنظیمات ذخیره شد."
+
+#: inc/Option.php:190
 msgid "Gateways log"
 msgstr "لاگ درگاه"
 
-#: inc/Option.php:135 inc/custom-table/pg-log/Log.php:26
+#: inc/Option.php:197 inc/custom-table/pg-log/Log.php:239
 msgid "ParsiGate Log"
 msgstr "لاگ پارسی گیت"
 
-#: inc/Option.php:138 inc/WC_Gateway.php:138
+#: inc/Option.php:200 inc/WC_Gateway.php:140
 msgid "Yes"
 msgstr "آری"
 
-#: inc/Option.php:139 inc/WC_Gateway.php:137
+#: inc/Option.php:201 inc/WC_Gateway.php:139
 msgid "No"
 msgstr "خیر"
 
-#: inc/Option.php:143
+#: inc/Option.php:205
 msgid "Show logs list"
 msgstr "نمایش لیست لاگ"
 
-#: inc/Option.php:151 inc/Option.php:166 inc/Option.php:167
+#: inc/Option.php:213 inc/Option.php:228 inc/Option.php:229
 msgid "Parsi Gate"
 msgstr "پارسی گیت"
 
-#: inc/Option.php:152
+#: inc/Option.php:214
 msgid "Parsi Gate Tools"
 msgstr "تنظیمات پارسی گیت"
 
-#: inc/Option.php:171
+#: inc/Option.php:233
 msgid "Payment gateways"
 msgstr "درگاه پرداخت"
 
-#: inc/Option.php:176
+#: inc/Option.php:238
 msgid "Payment gateway"
 msgstr "درگاه پرداخت"
 
-#: inc/WC_Gateway.php:38
+#: inc/WC_Gateway.php:40
 msgid "payment gateway (By ParsiGate)"
 msgstr "درگاه پرداخت (بوسیله پارسی گیت)"
 
-#: inc/WC_Gateway.php:97
+#: inc/WC_Gateway.php:99
 msgid "Enabled/Disabled"
 msgstr "فعال / غیر فعال"
 
 #. translators: %s: Gateway method title
-#: inc/WC_Gateway.php:100
+#: inc/WC_Gateway.php:102
 #, php-format
 msgid "Activate or deactivate %s gateway"
 msgstr "فعال سازی یا غیر فعال سازی %s درگاه"
 
-#: inc/WC_Gateway.php:105
+#: inc/WC_Gateway.php:107
 msgid "Gateway title"
 msgstr "عنوان نمایشی درگاه"
 
-#: inc/WC_Gateway.php:107
+#: inc/WC_Gateway.php:109
 msgid "This name is displayed to the customer during the purchase process"
 msgstr "لطفا عنوان نمایشی برای این درگاه در صفحه پرداخت ووکامرس وارد نمایید"
 
-#: inc/WC_Gateway.php:111
+#: inc/WC_Gateway.php:113
 msgid "Gateway description"
 msgstr "توضیحات نمایشی درگاه"
 
-#: inc/WC_Gateway.php:113
+#: inc/WC_Gateway.php:115
 msgid ""
 "The description that will be displayed during the purchase process for the "
 "gateway"
 msgstr "لطفا توضیحات نمایشی برای این درگاه در صفحه پرداخت ووکامرس وارد نمایید"
 
 #. translators: %s: Gateway name for credit/installment payments
-#: inc/WC_Gateway.php:117
+#: inc/WC_Gateway.php:119
 #, php-format
 msgid "Credit and installment payments through %s"
 msgstr "پرداخت اقساط و اعتباری منطبق بر %s"
 
 #. translators: %s: Payment gateway name for Shetab card payments
-#: inc/WC_Gateway.php:119
+#: inc/WC_Gateway.php:121
 #, php-format
 msgid "Secure payment by all Shetab's cards through %s"
 msgstr "پرداخت توسط تمامی کارت های عضو شتاب بانکی بوسیله %s"
 
-#: inc/WC_Gateway.php:130
+#: inc/WC_Gateway.php:132
 msgid "Sandbox"
 msgstr "حالت تست"
 
-#: inc/WC_Gateway.php:133
+#: inc/WC_Gateway.php:135
 msgid "is Enable SandBox?"
 msgstr "آیا حالت تست فعال باشد؟"
 
-#: inc/WC_Gateway.php:145
+#: inc/WC_Gateway.php:147
 msgid "Payment failed message"
 msgstr "پیام در زمان پرداخت ناموفق"
 
-#: inc/WC_Gateway.php:147
+#: inc/WC_Gateway.php:149
 msgid ""
 "Enter the text of the message you want to display to the user after an "
 "unsuccessful payment."
@@ -501,38 +562,38 @@ msgstr ""
 "لطفا متنی را که مشتریان بعد از پرداخت ناموفق در صفحه بازگشت از درگاه مشاهده "
 "می کنند را وارد نمایید."
 
-#: inc/WC_Gateway.php:148
+#: inc/WC_Gateway.php:150
 msgid ""
 "Your payment has failed. Please try again or contact us in case of problems."
 msgstr ""
 "پرداخت شما ناموفق بوده است ، لطفا مجدد تلاش کنید یا موضوع را به پشتیبان سایت "
 "در میان بگذارید."
 
-#: inc/WC_Gateway.php:151
+#: inc/WC_Gateway.php:153
 msgid "Display for User Roles"
 msgstr "نمایش برای نقش های کاربری"
 
-#: inc/WC_Gateway.php:154
+#: inc/WC_Gateway.php:156
 msgid "Gateway will only be displayed for selected user roles."
 msgstr "این درگاه تنها برای نقش هایی که انتخاب می کنید نمایش داده شود."
 
-#: inc/WC_Gateway.php:159
+#: inc/WC_Gateway.php:161
 msgid "Minimum Cart Amount"
 msgstr "حداقل مبلغ سبد خرید"
 
 #. translators: %s: Current currency symbol (e.g. $, €, ﷼)
-#: inc/WC_Gateway.php:162
+#: inc/WC_Gateway.php:164
 #, php-format
 msgid "Minimum cart amount to display the gateway. Current currency: %s"
 msgstr ""
 "این درگاه تنها برای سبد های خریدی با حداقل مبلغ خرید ذکر شده نمایش داده "
 "خواهد شد. واحد پولی شما: %s"
 
-#: inc/WC_Gateway.php:169
+#: inc/WC_Gateway.php:171
 msgid "Allowed Products Categories"
 msgstr "دسته بندی محصولات ووکامرس"
 
-#: inc/WC_Gateway.php:172
+#: inc/WC_Gateway.php:174
 msgid ""
 "Gateway will only be displayed if cart contains products from selected "
 "categories."
@@ -540,11 +601,11 @@ msgstr ""
 "این درگاه پرداخت تنها برای سبد های خریدی که شامل محصولاتی در این دسته بندی "
 "ها باشد نمایش داده خواهد شد."
 
-#: inc/WC_Gateway.php:177
+#: inc/WC_Gateway.php:179
 msgid "Product IDs"
 msgstr "شناسه محصولات ووکامرس"
 
-#: inc/WC_Gateway.php:179
+#: inc/WC_Gateway.php:181
 msgid ""
 "Enter product IDs separated by commas. Gateway will be displayed only if ALL "
 "products in cart are from this list."
@@ -552,16 +613,12 @@ msgstr ""
 "این درگاه پرداخت تنها برای سبد های خریدی که شامل این لیست از شناسه محصولات "
 "باشد نمایش داده خواهد شد."
 
-#: inc/WC_Gateway.php:181
+#: inc/WC_Gateway.php:183
 msgid "e.g., 123, 456, 789"
 msgstr "به عنوان مثال: 123,265,4595"
 
-#: inc/WC_Gateway.php:474 inc/WC_Gateway.php:480
-msgid "Invalid order id."
-msgstr "شناسه سفارش نامعتبر است."
-
 #. translators: %s: Transaction ID number
-#: inc/WC_Gateway.php:596
+#: inc/WC_Gateway.php:662
 #, php-format
 msgid "Payment Success, Transaction ID: %s"
 msgstr "پرداخت موفق, شناسه تراکنش: %s"
@@ -572,57 +629,55 @@ msgstr "پرداخت موفق, شناسه تراکنش: %s"
 msgid "Order ID: %1$d | By: %2$s | Site: %3$s"
 msgstr "سفارش: %1$d | خریدار: %2$s | سایت: %3$s"
 
-#: inc/compatibility/CardToCard.php:81
+#: inc/compatibility/CardToCard.php:141 inc/compatibility/CardToCard.php:153
 msgid "Deposit Image"
 msgstr "تصویر واریز"
 
-#: inc/compatibility/CardToCard.php:84
+#: inc/compatibility/CardToCard.php:144 inc/compatibility/CardToCard.php:420
 msgid "No receipt has been submitted for this order."
 msgstr "برای این سفارش هیچ رسیدی ارسال نشده است."
 
-#: inc/compatibility/CardToCard.php:98
+#: inc/compatibility/CardToCard.php:152 inc/compatibility/CardToCard.php:161
 msgid "View full image"
 msgstr "مشاهده تصویر کامل"
 
-#: inc/compatibility/CardToCard.php:176
+#: inc/compatibility/CardToCard.php:246
 msgid "Failed to upload the receipt. Please try again."
 msgstr "بارگذاری رسید ناموفق بود. لطفاً دوباره تلاش کنید."
 
-#: inc/compatibility/CardToCard.php:177
+#: inc/compatibility/CardToCard.php:247
 msgid "The receipt file size must not exceed the allowed limit."
 msgstr "حجم فایل رسید نباید از حد مجاز بیشتر باشد."
 
-#: inc/compatibility/CardToCard.php:178
+#: inc/compatibility/CardToCard.php:248
 msgid "Invalid file format. Only JPG, PNG, and WebP are allowed."
 msgstr "فرمت فایل نامعتبر است. فقط JPG، PNG و WebP مجاز هستند."
 
-#: inc/compatibility/CardToCard.php:179
+#: inc/compatibility/CardToCard.php:249
 msgid "A receipt has already been submitted for this order."
 msgstr "برای این سفارش قبلاً رسید ارسال شده است."
 
-#: inc/compatibility/CardToCard.php:180
+#: inc/compatibility/CardToCard.php:250
 msgid "Your payment receipt has been submitted successfully."
 msgstr "رسید پرداخت شما با موفقیت ارسال شد."
 
-#: inc/compatibility/CardToCard.php:212
+#: inc/compatibility/CardToCard.php:282 inc/compatibility/CardToCard.php:413
 msgid "Invalid order."
 msgstr "شناسه سفارش نامعتبر است."
 
-#: inc/compatibility/CardToCard.php:216
+#: inc/compatibility/CardToCard.php:286 inc/compatibility/CardToCard.php:404
 msgid "Invalid request."
 msgstr "درخواست نامعتبر است."
 
-#: inc/compatibility/CardToCard.php:220
+#: inc/compatibility/CardToCard.php:290 inc/compatibility/CardToCard.php:408
 msgid "You do not have permission to access this order."
 msgstr "شما حق دسترسی برای اجرای این عملیات ندارید."
 
-#. translators: %s: order number
-#: inc/compatibility/CardToCard.php:243
-#, php-format
-msgid "Card to Card Receipt for Order #%s"
-msgstr "رسید کارت به کارت برای سفارش #%s"
+#: inc/compatibility/CardToCard.php:351
+msgid "Payment receipt submitted; awaiting manual verification."
+msgstr ""
 
-#: inc/compatibility/CardToCard.php:281
+#: inc/compatibility/CardToCard.php:373
 msgid "File size exceeds the allowed limit."
 msgstr "حجم فایل از حد مجاز بیشتر است."
 
@@ -646,7 +701,7 @@ msgstr "وضعیت سفارش در انتظار پرداخت نمی باشد."
 msgid "Gateways is found:"
 msgstr "درگاه یافت شد:"
 
-#: inc/custom-table/pg-log/Log.php:82
+#: inc/custom-table/pg-log/Log.php:295
 msgid "Unknown"
 msgstr "نامشخص"
 
@@ -745,48 +800,69 @@ msgstr "آیتم با شناسه %d حذف شد"
 msgid "Search"
 msgstr "جستجو"
 
-#: inc/gateways/AqayePardakht.php:80 inc/gateways/AqayePardakht.php:166
-#: inc/gateways/AsanPardakht.php:360 inc/gateways/Azkivam.php:78
-#: inc/gateways/Azkivam.php:162 inc/gateways/IranKish.php:269
-#: inc/gateways/Mellat.php:294 inc/gateways/ParsPal.php:103
-#: inc/gateways/ParsPal.php:214 inc/gateways/Parsian.php:151
-#: inc/gateways/Pasargad.php:168 inc/gateways/Pasargad.php:238
-#: inc/gateways/Pasargad.php:333 inc/gateways/PayPing.php:89
-#: inc/gateways/PayPing.php:179 inc/gateways/Saderat.php:191
-#: inc/gateways/Saderat.php:207 inc/gateways/Sep.php:87
-#: inc/gateways/Sep.php:172 inc/gateways/SnappPay.php:159
-#: inc/gateways/SnappPay.php:241 inc/gateways/SnappPay.php:320
-#: inc/gateways/Tara.php:171 inc/gateways/Tara.php:259
-#: inc/gateways/Zibal.php:80 inc/gateways/Zibal.php:170
+#: inc/gateways/AqayePardakht.php:82 inc/gateways/AqayePardakht.php:168
+#: inc/gateways/AsanPardakht.php:365 inc/gateways/Azkivam.php:80
+#: inc/gateways/Azkivam.php:164 inc/gateways/IranKish.php:271
+#: inc/gateways/Mellat.php:296 inc/gateways/ParsPal.php:105
+#: inc/gateways/ParsPal.php:216 inc/gateways/Parsian.php:153
+#: inc/gateways/Pasargad.php:170 inc/gateways/Pasargad.php:240
+#: inc/gateways/Pasargad.php:335 inc/gateways/PayPing.php:91
+#: inc/gateways/PayPing.php:181 inc/gateways/Saderat.php:193
+#: inc/gateways/Saderat.php:209 inc/gateways/Sep.php:89
+#: inc/gateways/Sep.php:189 inc/gateways/SnappPay.php:191
+#: inc/gateways/SnappPay.php:264 inc/gateways/SnappPay.php:333
+#: inc/gateways/SnappPay.php:411 inc/gateways/Tara.php:173
+#: inc/gateways/Tara.php:261 inc/gateways/Zibal.php:82
+#: inc/gateways/Zibal.php:172
 msgid "Error Code: "
 msgstr "کد خطا: "
 
-#: inc/gateways/DigiPay.php:84 inc/gateways/Jibit.php:70
-#: inc/gateways/ParsPal.php:73 inc/gateways/ParsPal.php:183
-#: inc/gateways/Pasargad.php:77 inc/gateways/SnappPay.php:73
-#: inc/gateways/Tara.php:72
+#: inc/gateways/DigiPay.php:86 inc/gateways/Jibit.php:72
+#: inc/gateways/ParsPal.php:75 inc/gateways/ParsPal.php:185
+#: inc/gateways/Pasargad.php:79 inc/gateways/SnappPay.php:103
+#: inc/gateways/Tara.php:74
 msgid "Invalid gateway settings input."
 msgstr "تنظیمات ورودی درگاه اشتباه می باشد."
 
-#: inc/gateways/ParsPal.php:101 inc/gateways/ParsPal.php:212
-#: inc/gateways/ParsPal.php:233 inc/templates/test-gateway.php:15
+#: inc/gateways/ParsPal.php:103 inc/gateways/ParsPal.php:214
+#: inc/gateways/ParsPal.php:235 inc/templates/test-gateway.php:15
 msgid "Failed Payment"
 msgstr "پرداخت ناموفق"
 
-#: inc/gateways/ParsPal.php:232
+#: inc/gateways/ParsPal.php:234
 msgid "User cancelled the payment."
 msgstr "کاربر پرداخت را لغو کرد."
 
-#: inc/gateways/ParsPal.php:234
+#: inc/gateways/ParsPal.php:236
 msgid "Payment cancelled by user."
 msgstr "پیام در زمان لغو پرداخت توسط کاربر"
 
-#: inc/gateways/ParsPal.php:237
+#: inc/gateways/ParsPal.php:239
 msgid ""
 "Unknown error occurred. If the amount was deducted, it will be refunded "
 "within 72 hours."
 msgstr ""
 "خطای ناشناخته‌ای رخ داد. اگر مبلغ کسر شده باشد، طی ۷۲ ساعت بازگردانده می‌شود."
+
+#: inc/gateways/Vandar.php:65 inc/gateways/Vandar.php:173
+msgid "Invalid response from Vandar."
+msgstr "پاسخ نامعتبر از وندار دریافت شد."
+
+#: inc/gateways/Vandar.php:95
+msgid "Vandar payment request failed."
+msgstr "درخواست پرداخت وندار ناموفق بود."
+
+#: inc/gateways/Vandar.php:113
+msgid "Vandar payment was cancelled or failed."
+msgstr "پرداخت وندار لغو شد یا ناموفق بود."
+
+#: inc/gateways/Vandar.php:193
+msgid "Vandar payment amount is invalid."
+msgstr "مبلغ پرداخت وندار نامعتبر است."
+
+#: inc/gateways/Vandar.php:223
+msgid "Vandar verification failed."
+msgstr "تأیید پرداخت وندار ناموفق بود."
 
 #: inc/templates/cardtocard-gateway.php:6
 msgid "Card to Card Payment Information"
@@ -826,6 +902,9 @@ msgstr "تیم پارسی دیت"
 msgid "https://wp-parsi.com"
 msgstr ""
 
+#~ msgid "Card to Card Receipt for Order #%s"
+#~ msgstr "رسید کارت به کارت برای سفارش #%s"
+
 #~ msgid "WP-Parsidate"
 #~ msgstr "پارسی دیت"
 
@@ -839,39 +918,3 @@ msgstr ""
 
 #~ msgid "Always display"
 #~ msgstr "همیشه نمایش بده"
-
-#: inc/Gateways.php
-msgid "Vandar"
-msgstr "وندار"
-
-#: inc/Gateways.php
-msgid "Enter the Vandar IPG API key."
-msgstr "کلید API درگاه وندار (IPG) را وارد کنید."
-
-#: inc/Gateways.php
-msgid "Invalid Vandar callback token."
-msgstr "توکن بازگشتی وندار نامعتبر است."
-
-#: inc/Gateways.php
-msgid "Invalid Jibit callback."
-msgstr "اطلاعات بازگشتی جیبیت نامعتبر است."
-
-#: inc/gateways/Vandar.php
-msgid "Invalid response from Vandar."
-msgstr "پاسخ نامعتبر از وندار دریافت شد."
-
-#: inc/gateways/Vandar.php
-msgid "Vandar payment request failed."
-msgstr "درخواست پرداخت وندار ناموفق بود."
-
-#: inc/gateways/Vandar.php
-msgid "Vandar payment was cancelled or failed."
-msgstr "پرداخت وندار لغو شد یا ناموفق بود."
-
-#: inc/gateways/Vandar.php
-msgid "Vandar payment amount is invalid."
-msgstr "مبلغ پرداخت وندار نامعتبر است."
-
-#: inc/gateways/Vandar.php
-msgid "Vandar verification failed."
-msgstr "تأیید پرداخت وندار ناموفق بود."
