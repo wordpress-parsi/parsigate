@@ -13,6 +13,7 @@ use ParsiGate\gateways\Mellat;
 use ParsiGate\gateways\Melli;
 use ParsiGate\gateways\Parsian;
 use ParsiGate\gateways\ParsPal;
+use ParsiGate\gateways\PayStar;
 use ParsiGate\gateways\Vandar;
 use ParsiGate\gateways\Pasargad;
 use ParsiGate\gateways\PayPing;
@@ -447,9 +448,9 @@ class Gateways
                             'username' => $option['username'],
                             'password' => $option['password'],
                             'serviceTypeId' => 1,
-                            'merchantConfigurationId' => (int) $option['merchant_id'],
-                            'localInvoiceId' => (int) $order->get_meta('localInvoiceId', true, ''),
-                            'amountInRials' => (int) $amount,
+                            'merchantConfigurationId' => (int)$option['merchant_id'],
+                            'localInvoiceId' => (int)$order->get_meta('localInvoiceId', true, ''),
+                            'amountInRials' => (int)$amount,
                             'localDate' => (new \DateTime('Asia/Tehran'))->format('Ymd His'),
                             'callbackURL' => $callback_url,
                             'paymentId' => '0',
@@ -896,6 +897,75 @@ class Gateways
                             'amount' => $amount,
                             'status' => $status,
                             'receipt_number' => $receipt_number,
+                        ];
+                    }
+                ]
+            ],
+            'paystar' => [
+                'title' => __('PayStar', 'parsigate'),
+                'class' => PayStar::class,
+                'website' => 'paystar.ir',
+                'type' => 'intermediary',
+                'requirement' => (!function_exists('hash_hmac') ? __("Note: To activate the Gateway, the Hash (hash_hmac) module must be enabled in your host's PHP settings.", "parsigate") : ''),
+                'usage' => ['woocommerce'],
+                'woocommerce' => [
+                    'settings' => [
+                        'gateway_id' => [
+                            'title' => __('Gateway ID', 'parsigate'),
+                            'type' => 'text',
+                            'default' => '',
+                            'description' => __('Please enter the gateway ID', 'parsigate'),
+                            'desc_tip' => false,
+                            'class' => 'pg-ltr-input'
+                        ],
+                        'sign_key' => [
+                            'title' => __('Sign Key', 'parsigate'),
+                            'type' => 'textarea',
+                            'default' => '',
+                            'description' => __('Please enter the sign key', 'parsigate'),
+                            'desc_tip' => false,
+                            'class' => 'pg-ltr-input'
+                        ],
+                    ],
+                    'pay' => function ($amount, $order, $option, $callback_url, $class) {
+
+                        $name = $order->get_billing_company();
+                        if (!empty($order->get_billing_first_name()) || !empty($order->get_billing_last_name())) {
+                            $name = trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
+                        }
+
+                        $mobile = '';
+                        $billing_phone = eng_number($order->get_billing_phone());
+                        if (!empty($billing_phone) and preg_match('/^09\d{9}$/', $mobile)) {
+                            $mobile = $billing_phone;
+                        }
+
+                        return [
+                            'sign_key' => $option['sign_key'] ?? '',
+                            'gateway_id' => $option['gateway_id'] ?? '',
+                            'amount' => $amount,
+                            'order_id' => $order->get_id(),
+                            'callback' => $callback_url,
+                            'description' => WooCommerce::get_order_description($order, 'paystar'),
+                            'name' => $name,
+                            'mobile' => $mobile
+                        ];
+                    },
+                    'verify' => function ($amount, $order, $option, $class, $request) {
+
+                        $status = isset($request['post']['status']) ? sanitize_text_field($request['post']['status']) : '';
+                        $card_number = isset($request['post']['card_number']) ? sanitize_text_field($request['post']['card_number']) : '';
+                        $tracking_code = isset($request['post']['tracking_code']) ? sanitize_text_field($request['post']['tracking_code']) : '';
+                        $ref_num = isset($request['post']['ref_num']) ? sanitize_text_field($request['post']['ref_num']) : '';
+
+                        return [
+                            'sign_key' => $option['sign_key'] ?? '',
+                            'gateway_id' => $option['gateway_id'] ?? '',
+                            'amount' => $amount,
+                            'status' => $status,
+                            'card_number' => $card_number,
+                            'tracking_code' => $tracking_code,
+                            'ref_num' => $ref_num
                         ];
                     }
                 ]
