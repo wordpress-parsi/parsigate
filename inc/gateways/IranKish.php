@@ -268,6 +268,6 @@ class IranKish extends Base
             930 => 'کد ملی ارائه شده نا معتبر می باشد)Tokenization('
         ];
 
-        return __('Error Code: ', 'parsigate') . $resCode . ($messages[$resCode] ? ' (' . $messages[$resCode] . ')' : '');
+        return __('Error Code: ', 'parsigate') . $resCode . ( ! empty( $messages[$resCode] ) ? ' (' . $messages[$resCode] . ')' : '' );
     }
 }
