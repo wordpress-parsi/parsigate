@@ -9,203 +9,212 @@ class IranKish extends Base
 
     public function pay(array $args = []): array
     {
+        // The v3 API expects authenticationEnvelope alongside request, not inside it.
+        try {
+            $amount = (string) ($args['amount'] ?? '');
+            $terminal = trim((string) ($args['terminalId'] ?? ''));
+            $password = trim((string) ($args['password'] ?? ''));
+            $acceptor = trim((string) ($args['acceptorId'] ?? ''));
+            if ($acceptor === '') {
+                throw new \RuntimeException('شماره پذیرنده ایران‌کیش وارد نشده است.');
+            }
+            $envelope = $this->key($args['pub_key'] ?? '', $terminal, $password, $amount);
+        } catch (\RuntimeException $e) {
+            return $this->error($e->getMessage());
+        } catch (\Throwable $e) {
+            return $this->error('خطا در ساخت اطلاعات رمزنگاری ایران‌کیش؛ تنظیمات درگاه و OpenSSL را بررسی کنید.');
+        }
 
-        // Setup Body
         $body = [
             'request' => [
-                "acceptorId" => $args['acceptorId'],
-                "amount" => $args['amount'],
-                "billInfo" => $args['billInfo'],
-                "requestId" => $args['requestId'],
-                "paymentId" => $args['paymentId'],
-                "requestTimestamp" => $args['requestTimestamp'],
-                "revertUri" => $args['revertUri'],
-                "terminalId" => $args['terminalId'],
-                "transactionType" => $args['transactionType'],
-                "authenticationEnvelope" => $this->key($args['pub_key'], $args['terminalId'], $args['password'], $args['amount'])
-            ]
-        ];
-
-        // Setup Headers
-        $headers = [
-            'Content-Type' => 'application/json',
-        ];
-
-        // Setup Request args
-        $request = [
-            'body' => wp_json_encode($body),
-            'timeout' => 30,
-            'redirection' => '5',
-            'httpsversion' => '1.0',
-            'blocking' => true,
-            'headers' => $headers,
-            'cookies' => array()
-        ];
-
-        $url = "https://ikc.shaparak.ir/api/v3/tokenization/make";
-        $response = wp_remote_post($url, $request);
-        $status_code = wp_remote_retrieve_response_code($response);
-        if (is_wp_error($response)) {
-
-            return $this->error(
-                $response->get_error_message(),
-                [
-                    'url' => $url,
-                    'body' => $body,
-                    'response' => (array)$response->get_error_message(),
-                    'header' => $headers,
-                ],
-                $status_code
-            );
-        }
-
-        // Get Response Body
-        $response_body = wp_remote_retrieve_body($response);
-        $json = json_decode($response_body, true);
-
-        // Success
-        if (isset($json['responseCode']) and in_array($json['responseCode'], ["0", "00"]) and !empty($json['result']['token'])) {
-
-            return $this->success(
-                [
-                    'authority' => $json['result']['token'],
-                    'redirect' => [
-                        'with_post' => true,
-                        'url' => 'https://ikc.shaparak.ir/iuiv3/IPG/Index/',
-                        'inputs' => [
-                            'tokenIdentity' => $json['result']['token']
-                        ]
-                    ]
-                ],
-                [
-                    'url' => $url,
-                    'body' => $body,
-                    'response' => $json,
-                    'header' => $headers,
-                ],
-                $status_code
-            );
-        }
-
-        // Setup Errors
-        $error_messages = $this->get_error_message($json['responseCode']) . (!empty($json["description"]) ? ' (' . $json["description"] . ')' : '');
-
-        // Error
-        return $this->error(
-            $error_messages,
-            [
-                'url' => $url,
-                'body' => $body,
-                'response' => $json,
-                'header' => $headers,
+                'acceptorId' => $acceptor,
+                'amount' => (int) $amount,
+                'billInfo' => $args['billInfo'] ?? null,
+                'requestId' => $args['requestId'],
+                'paymentId' => (string) $args['paymentId'],
+                'requestTimestamp' => (int) $args['requestTimestamp'],
+                'revertUri' => $args['revertUri'],
+                'terminalId' => $terminal,
+                'transactionType' => $args['transactionType'],
             ],
-            $status_code
-        );
+            'authenticationEnvelope' => $envelope,
+        ];
+
+        $url = 'https://ikc.shaparak.ir/api/v3/tokenization/make';
+        $result = $this->post_json($url, $body);
+        if (!$result['ok']) {
+            return $this->error($result['message'], $result['log'], $result['code']);
+        }
+        $json = $result['json'];
+        if (self::is_success_code($json['responseCode'])) {
+            $token = $json['result']['token'] ?? null;
+            if (!is_string($token) || trim($token) === '') {
+                return $this->error('ایران‌کیش پاسخ موفق داده اما توکن پرداخت در پاسخ موجود نیست.', $result['log'], $result['code']);
+            }
+            return $this->success([
+                'authority' => $token,
+                'redirect' => [
+                    'with_post' => true,
+                    'url' => 'https://ikc.shaparak.ir/iuiv3/IPG/Index/',
+                    'inputs' => ['tokenIdentity' => $token],
+                ],
+            ], $result['log'], $result['code']);
+        }
+        return $this->error($this->bank_error_message($json), $result['log'], $result['code']);
     }
 
     public function verify(array $args = []): array
     {
-        // Check responseCode
-        if ($args['responseCode'] != "00") {
-            return $this->error(
-                $this->get_error_message($args['responseCode'])
-            );
+        if (!self::is_success_code($args['responseCode'] ?? null)) {
+            return $this->error($this->bank_error_message($args));
         }
+        $body = [];
+        foreach (['terminalId', 'retrievalReferenceNumber', 'systemTraceAuditNumber', 'tokenIdentity'] as $field) {
+            if (!isset($args[$field]) || !is_scalar($args[$field]) || trim((string) $args[$field]) === '') {
+                return $this->error('اطلاعات بازگشتی ایران‌کیش برای تأیید تراکنش کامل نیست.');
+            }
+            $body[$field] = trim((string) $args[$field]);
+        }
+        $url = 'https://ikc.shaparak.ir/api/v3/confirmation/purchase';
+        $result = $this->post_json($url, $body);
+        if (!$result['ok']) {
+            return $this->error($result['message'], $result['log'], $result['code']);
+        }
+        if (self::is_success_code($result['json']['responseCode'])) {
+            return $this->success(['transaction_id' => $body['retrievalReferenceNumber']], $result['log'], $result['code']);
+        }
+        return $this->error($this->bank_error_message($result['json']), $result['log'], $result['code']);
+    }
 
-        // Setup Body
-        $body = [
-            "terminalId" => $args['terminalId'],
-            "retrievalReferenceNumber" => $args['retrievalReferenceNumber'],
-            "systemTraceAuditNumber" => $args['systemTraceAuditNumber'],
-            "tokenIdentity" => $args['tokenIdentity'],
-        ];
+    private static function is_success_code($code): bool
+    {
+        return in_array($code, [0, '0', '00'], true);
+    }
 
-        // Setup Headers
-        $headers = [
-            'Content-Type' => 'application/json',
-        ];
+    private function bank_error_message(array $response): string
+    {
+        $code = $response['responseCode'] ?? null;
+        if (!self::is_valid_code($code)) {
+            return 'کد نتیجه ایران‌کیش نامعتبر یا موجود نیست.';
+        }
+        $message = $this->get_error_message($code);
+        if (isset($response['description']) && is_string($response['description']) && $response['description'] !== '') {
+            $message .= ' (' . sanitize_text_field($response['description']) . ')';
+        }
+        return $message;
+    }
 
-        // Setup Request args
-        $request = [
-            'body' => wp_json_encode($body),
+    private static function is_valid_code($code): bool
+    {
+        return is_int($code) || (is_string($code) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $code));
+    }
+
+    private function post_json(string $url, array $body): array
+    {
+        $headers = ['Content-Type' => 'application/json'];
+        // Preserve diagnostic codes without persisting payment tokens or cryptographic material in logs.
+        $log_body = $body;
+        foreach (['authenticationEnvelope', 'tokenIdentity'] as $field) {
+            if (isset($log_body[$field])) {
+                $log_body[$field] = '[redacted]';
+            }
+        }
+        $log = ['url' => $url, 'body' => $log_body, 'response' => [], 'header' => $headers];
+        $encoded = wp_json_encode($body);
+        if (!is_string($encoded)) {
+            return ['ok' => false, 'message' => 'خطا در آماده‌سازی درخواست ایران‌کیش.', 'log' => $log, 'code' => 0];
+        }
+        $response = wp_remote_post($url, [
+            'body' => $encoded,
             'timeout' => 30,
-            'redirection' => '5',
-            'httpsversion' => '1.0',
+            'redirection' => 0,
             'blocking' => true,
+            'sslverify' => true,
             'headers' => $headers,
-            'cookies' => array()
-        ];
-
-        $url = "https://ikc.shaparak.ir/api/v3/confirmation/purchase";
-        $response = wp_remote_post($url, $request);
-        $status_code = wp_remote_retrieve_response_code($response);
+        ]);
         if (is_wp_error($response)) {
-
-            return $this->error(
-                $response->get_error_message(),
-                [
-                    'url' => $url,
-                    'body' => $body,
-                    'response' => (array)$response->get_error_message(),
-                    'header' => $headers,
-                ],
-                $status_code
-            );
+            $log['response'] = ['transport_error' => $response->get_error_code()];
+            return ['ok' => false, 'message' => 'ارتباط با ایران‌کیش برقرار نشد؛ اتصال سرور به بانک را بررسی کنید.', 'log' => $log, 'code' => 0];
         }
-
-        // Get Response Body
-        $response_body = wp_remote_retrieve_body($response);
-        $json = json_decode($response_body, true);
-
-        if (isset($json['responseCode']) and in_array($json['responseCode'], ["0", "00"])) {
-
-            return $this->success(
-                [
-                    'transaction_id' => $args['retrievalReferenceNumber']
-                ],
-                [
-                    'url' => $url,
-                    'body' => $body,
-                    'response' => $json,
-                    'header' => $headers,
-                ],
-                $status_code
-            );
+        $code = (int) wp_remote_retrieve_response_code($response);
+        $json = json_decode(wp_remote_retrieve_body($response), true);
+        $response_code = is_array($json) ? ($json['responseCode'] ?? null) : null;
+        $valid_code = self::is_valid_code($response_code);
+        $log['response'] = ['responseCode' => $valid_code ? $response_code : null];
+        if ($code < 200 || $code >= 300) {
+            $message = 'خطای ارتباط با ایران‌کیش (HTTP ' . $code . ').';
+            if ($valid_code && !self::is_success_code($response_code)) {
+                $message .= ' ' . $this->get_error_message($response_code);
+            }
+            return ['ok' => false, 'message' => $message, 'log' => $log, 'code' => $code];
         }
+        if (!$valid_code) {
+            return ['ok' => false, 'message' => 'پاسخ نامعتبر از ایران‌کیش؛ کد نتیجه در پاسخ بانک موجود نیست.', 'log' => $log, 'code' => $code];
+        }
+        return ['ok' => true, 'json' => $json, 'log' => $log, 'code' => $code];
+    }
 
-        // Setup Errors
-        $error_messages = $this->get_error_message($json['responseCode']) . (!empty($json["description"]) ? ' (' . $json["description"] . ')' : '');
-
-        // Error
-        return $this->error(
-            $error_messages,
-            [
-                'url' => $url,
-                'body' => $body,
-                'response' => $json,
-                'header' => $headers,
-            ],
-            $status_code
-        );
+    public static function normalize_public_key($public_key): string
+    {
+        if (!is_string($public_key)) {
+            throw new \RuntimeException('کلید عمومی ایران‌کیش نامعتبر است.');
+        }
+        $key = trim($public_key);
+        $key = preg_replace('/^\xEF\xBB\xBF/', '', $key);
+        $key = trim(str_replace(['\\r\\n', '\\n', '\\r'], "\n", $key));
+        // Accept a full PEM (including flattened PEM from the old text field) or bare Base64.
+        if (preg_match('/^-----BEGIN PUBLIC KEY-----\s*(.*?)\s*-----END PUBLIC KEY-----$/sD', $key, $matches)) {
+            $key = $matches[1];
+        }
+        $key = preg_replace('/\s+/', '', $key);
+        if ($key === '' || !preg_match('/^[A-Za-z0-9+\/]+={0,2}$/D', $key) || base64_decode($key, true) === false) {
+            throw new \RuntimeException('فرمت کلید عمومی ایران‌کیش صحیح نیست؛ کلید کامل بانک را وارد کنید.');
+        }
+        return "-----BEGIN PUBLIC KEY-----\n" . chunk_split($key, 64, "\n") . "-----END PUBLIC KEY-----\n";
     }
 
     public function key($pub_key, $terminalID, $password, $amount): array
     {
-        $data = $terminalID . $password . str_pad($amount, 12, '0', STR_PAD_LEFT) . '00';
-        $data = hex2bin($data);
-        $AESSecretKey = openssl_random_pseudo_bytes(16);
-        $ivlen = openssl_cipher_iv_length($cipher = "AES-128-CBC");
-        $iv = openssl_random_pseudo_bytes($ivlen);
-        $ciphertext_raw = openssl_encrypt($data, $cipher, $AESSecretKey, $options = OPENSSL_RAW_DATA, $iv);
+        if (!function_exists('openssl_pkey_get_public') || !function_exists('openssl_public_encrypt') || !function_exists('openssl_encrypt')) {
+            throw new \RuntimeException('افزونه OpenSSL در PHP سرور فعال نیست.');
+        }
+        $terminalID = trim((string) $terminalID);
+        $password = trim((string) $password);
+        $amount = (string) $amount;
+        if ($terminalID === '' || $password === '' || !ctype_xdigit($terminalID) || !ctype_xdigit($password)) {
+            throw new \RuntimeException('شماره پایانه یا رمز ایران‌کیش وارد نشده یا فرمت هگزادسیمال آن نامعتبر است.');
+        }
+        if (!preg_match('/^[0-9]{1,12}$/D', $amount) || ltrim($amount, '0') === '') {
+            throw new \RuntimeException('مبلغ پرداخت ایران‌کیش نامعتبر است.');
+        }
+        $hex = $terminalID . $password . str_pad($amount, 12, '0', STR_PAD_LEFT) . '00';
+        if (strlen($hex) % 2 !== 0) {
+            throw new \RuntimeException('طول داده رمزنگاری ایران‌کیش نامعتبر است؛ شماره پایانه و رمز را بررسی کنید.');
+        }
+        $pem = self::normalize_public_key($pub_key);
+        $public_key = @openssl_pkey_get_public($pem);
+        if ($public_key === false) {
+            throw new \RuntimeException('کلید عمومی ایران‌کیش توسط OpenSSL قابل خواندن نیست.');
+        }
+        $details = openssl_pkey_get_details($public_key);
+        if (!$details || $details['type'] !== OPENSSL_KEYTYPE_RSA) {
+            throw new \RuntimeException('کلید عمومی ایران‌کیش باید از نوع RSA باشد.');
+        }
+        // Retain the original Iran Kish protocol: hex data, AES-128-CBC, SHA-256, RSA PKCS#1 v1.5.
+        $data = hex2bin($hex);
+        $cipher = 'AES-128-CBC';
+        $AESSecretKey = random_bytes(16);
+        $iv = random_bytes(openssl_cipher_iv_length($cipher));
+        $ciphertext_raw = openssl_encrypt($data, $cipher, $AESSecretKey, OPENSSL_RAW_DATA, $iv);
+        if ($ciphertext_raw === false) {
+            throw new \RuntimeException('رمزنگاری AES ایران‌کیش ناموفق بود.');
+        }
         $hmac = hash('sha256', $ciphertext_raw, true);
         $crypttext = '';
-
-        openssl_public_encrypt($AESSecretKey . $hmac, $crypttext, $pub_key);
-
-        return array(
-            "data" => bin2hex($crypttext),
-            "iv" => bin2hex($iv),
-        );
+        if (!@openssl_public_encrypt($AESSecretKey . $hmac, $crypttext, $public_key, OPENSSL_PKCS1_PADDING) || $crypttext === '') {
+            throw new \RuntimeException('رمزنگاری RSA ایران‌کیش ناموفق بود؛ کلید عمومی را بررسی کنید.');
+        }
+        return ['data' => bin2hex($crypttext), 'iv' => bin2hex($iv)];
     }
 
     public function get_error_message($resCode): string
