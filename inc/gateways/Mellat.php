@@ -293,6 +293,6 @@ class Mellat extends Base
             '61' => 'خطا در واریز'
         ];
 
-        return __('Error Code: ', 'parsigate') . $resCode . ($messages[$resCode] ? ' (' . $messages[$resCode] . ')' : '');
+        return __('Error Code: ', 'parsigate') . $resCode . ( ! empty( $messages[$resCode] ) ? ' (' . $messages[$resCode] . ')' : '' );
     }
 }
