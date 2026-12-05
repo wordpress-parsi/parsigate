@@ -16,13 +16,13 @@ class IranKish extends Base
             $password = trim((string) ($args['password'] ?? ''));
             $acceptor = trim((string) ($args['acceptorId'] ?? ''));
             if ($acceptor === '') {
-                throw new \RuntimeException('شماره پذیرنده ایران‌کیش وارد نشده است.');
+                throw new \RuntimeException(__('IranKish acceptor ID is missing.', 'parsigate'));
             }
             $envelope = $this->key($args['pub_key'] ?? '', $terminal, $password, $amount);
         } catch (\RuntimeException $e) {
             return $this->error($e->getMessage());
         } catch (\Throwable $e) {
-            return $this->error('خطا در ساخت اطلاعات رمزنگاری ایران‌کیش؛ تنظیمات درگاه و OpenSSL را بررسی کنید.');
+            return $this->error(__('Unable to generate the IranKish authentication envelope. Check the gateway settings and OpenSSL.', 'parsigate'));
         }
 
         $body = [
@@ -49,7 +49,7 @@ class IranKish extends Base
         if (self::is_success_code($json['responseCode'])) {
             $token = $json['result']['token'] ?? null;
             if (!is_string($token) || trim($token) === '') {
-                return $this->error('ایران‌کیش پاسخ موفق داده اما توکن پرداخت در پاسخ موجود نیست.', $result['log'], $result['code']);
+                return $this->error(__('IranKish returned a successful response without a payment token.', 'parsigate'), $result['log'], $result['code']);
             }
             return $this->success([
                 'authority' => $token,
@@ -71,7 +71,7 @@ class IranKish extends Base
         $body = [];
         foreach (['terminalId', 'retrievalReferenceNumber', 'systemTraceAuditNumber', 'tokenIdentity'] as $field) {
             if (!isset($args[$field]) || !is_scalar($args[$field]) || trim((string) $args[$field]) === '') {
-                return $this->error('اطلاعات بازگشتی ایران‌کیش برای تأیید تراکنش کامل نیست.');
+                return $this->error(__('The IranKish callback is missing required payment confirmation parameters.', 'parsigate'));
             }
             $body[$field] = trim((string) $args[$field]);
         }
@@ -95,7 +95,7 @@ class IranKish extends Base
     {
         $code = $response['responseCode'] ?? null;
         if (!self::is_valid_code($code)) {
-            return 'کد نتیجه ایران‌کیش نامعتبر یا موجود نیست.';
+            return __('The IranKish response code is missing or invalid.', 'parsigate');
         }
         $message = $this->get_error_message($code);
         if (isset($response['description']) && is_string($response['description']) && $response['description'] !== '') {
@@ -112,7 +112,7 @@ class IranKish extends Base
     private function post_json(string $url, array $body): array
     {
         $headers = ['Content-Type' => 'application/json'];
-        // Preserve diagnostic codes without persisting payment tokens or cryptographic material in logs.
+        // Keep the request authentication envelope out of logs; Log redacts sensitive response fields.
         $log_body = $body;
         foreach (['authenticationEnvelope', 'tokenIdentity'] as $field) {
             if (isset($log_body[$field])) {
@@ -122,7 +122,7 @@ class IranKish extends Base
         $log = ['url' => $url, 'body' => $log_body, 'response' => [], 'header' => $headers];
         $encoded = wp_json_encode($body);
         if (!is_string($encoded)) {
-            return ['ok' => false, 'message' => 'خطا در آماده‌سازی درخواست ایران‌کیش.', 'log' => $log, 'code' => 0];
+            return ['ok' => false, 'message' => __('Unable to encode the IranKish request.', 'parsigate'), 'log' => $log, 'code' => 0];
         }
         $response = wp_remote_post($url, [
             'body' => $encoded,
@@ -134,22 +134,24 @@ class IranKish extends Base
         ]);
         if (is_wp_error($response)) {
             $log['response'] = ['transport_error' => $response->get_error_code()];
-            return ['ok' => false, 'message' => 'ارتباط با ایران‌کیش برقرار نشد؛ اتصال سرور به بانک را بررسی کنید.', 'log' => $log, 'code' => 0];
+            return ['ok' => false, 'message' => __('Unable to connect to IranKish. Check the server connection to the bank.', 'parsigate'), 'log' => $log, 'code' => 0];
         }
         $code = (int) wp_remote_retrieve_response_code($response);
         $json = json_decode(wp_remote_retrieve_body($response), true);
         $response_code = is_array($json) ? ($json['responseCode'] ?? null) : null;
         $valid_code = self::is_valid_code($response_code);
-        $log['response'] = ['responseCode' => $valid_code ? $response_code : null];
+        // Preserve the decoded bank response for diagnostics. Sensitive fields are redacted by Log.
+        $log['response'] = is_array($json) ? $json : ['responseCode' => null];
         if ($code < 200 || $code >= 300) {
-            $message = 'خطای ارتباط با ایران‌کیش (HTTP ' . $code . ').';
+            // translators: %d: HTTP status code.
+            $message = sprintf(__('IranKish communication error (HTTP %d).', 'parsigate'), $code);
             if ($valid_code && !self::is_success_code($response_code)) {
                 $message .= ' ' . $this->get_error_message($response_code);
             }
             return ['ok' => false, 'message' => $message, 'log' => $log, 'code' => $code];
         }
         if (!$valid_code) {
-            return ['ok' => false, 'message' => 'پاسخ نامعتبر از ایران‌کیش؛ کد نتیجه در پاسخ بانک موجود نیست.', 'log' => $log, 'code' => $code];
+            return ['ok' => false, 'message' => __('Invalid IranKish response: the response code is missing or invalid.', 'parsigate'), 'log' => $log, 'code' => $code];
         }
         return ['ok' => true, 'json' => $json, 'log' => $log, 'code' => $code];
     }
@@ -157,7 +159,7 @@ class IranKish extends Base
     public static function normalize_public_key($public_key): string
     {
         if (!is_string($public_key)) {
-            throw new \RuntimeException('کلید عمومی ایران‌کیش نامعتبر است.');
+            throw new \RuntimeException(__('The IranKish public key is invalid.', 'parsigate'));
         }
         $key = trim($public_key);
         $key = preg_replace('/^\xEF\xBB\xBF/', '', $key);
@@ -168,7 +170,7 @@ class IranKish extends Base
         }
         $key = preg_replace('/\s+/', '', $key);
         if ($key === '' || !preg_match('/^[A-Za-z0-9+\/]+={0,2}$/D', $key) || base64_decode($key, true) === false) {
-            throw new \RuntimeException('فرمت کلید عمومی ایران‌کیش صحیح نیست؛ کلید کامل بانک را وارد کنید.');
+            throw new \RuntimeException(__('Invalid IranKish public key format. Enter the complete public key provided by the bank.', 'parsigate'));
         }
         return "-----BEGIN PUBLIC KEY-----\n" . chunk_split($key, 64, "\n") . "-----END PUBLIC KEY-----\n";
     }
@@ -176,29 +178,29 @@ class IranKish extends Base
     public function key($pub_key, $terminalID, $password, $amount): array
     {
         if (!function_exists('openssl_pkey_get_public') || !function_exists('openssl_public_encrypt') || !function_exists('openssl_encrypt')) {
-            throw new \RuntimeException('افزونه OpenSSL در PHP سرور فعال نیست.');
+            throw new \RuntimeException(__('The PHP OpenSSL extension is not available on the server.', 'parsigate'));
         }
         $terminalID = trim((string) $terminalID);
         $password = trim((string) $password);
         $amount = (string) $amount;
         if ($terminalID === '' || $password === '' || !ctype_xdigit($terminalID) || !ctype_xdigit($password)) {
-            throw new \RuntimeException('شماره پایانه یا رمز ایران‌کیش وارد نشده یا فرمت هگزادسیمال آن نامعتبر است.');
+            throw new \RuntimeException(__('The IranKish terminal ID or password is missing or has an invalid hexadecimal format.', 'parsigate'));
         }
         if (!preg_match('/^[0-9]{1,12}$/D', $amount) || ltrim($amount, '0') === '') {
-            throw new \RuntimeException('مبلغ پرداخت ایران‌کیش نامعتبر است.');
+            throw new \RuntimeException(__('The IranKish payment amount is invalid.', 'parsigate'));
         }
         $hex = $terminalID . $password . str_pad($amount, 12, '0', STR_PAD_LEFT) . '00';
         if (strlen($hex) % 2 !== 0) {
-            throw new \RuntimeException('طول داده رمزنگاری ایران‌کیش نامعتبر است؛ شماره پایانه و رمز را بررسی کنید.');
+            throw new \RuntimeException(__('Invalid IranKish encryption data length. Check the terminal ID and password.', 'parsigate'));
         }
         $pem = self::normalize_public_key($pub_key);
         $public_key = @openssl_pkey_get_public($pem);
         if ($public_key === false) {
-            throw new \RuntimeException('کلید عمومی ایران‌کیش توسط OpenSSL قابل خواندن نیست.');
+            throw new \RuntimeException(__('OpenSSL could not read the IranKish public key.', 'parsigate'));
         }
         $details = openssl_pkey_get_details($public_key);
         if (!$details || $details['type'] !== OPENSSL_KEYTYPE_RSA) {
-            throw new \RuntimeException('کلید عمومی ایران‌کیش باید از نوع RSA باشد.');
+            throw new \RuntimeException(__('The IranKish public key must be an RSA key.', 'parsigate'));
         }
         // Retain the original Iran Kish protocol: hex data, AES-128-CBC, SHA-256, RSA PKCS#1 v1.5.
         $data = hex2bin($hex);
@@ -207,12 +209,12 @@ class IranKish extends Base
         $iv = random_bytes(openssl_cipher_iv_length($cipher));
         $ciphertext_raw = openssl_encrypt($data, $cipher, $AESSecretKey, OPENSSL_RAW_DATA, $iv);
         if ($ciphertext_raw === false) {
-            throw new \RuntimeException('رمزنگاری AES ایران‌کیش ناموفق بود.');
+            throw new \RuntimeException(__('IranKish AES encryption failed.', 'parsigate'));
         }
         $hmac = hash('sha256', $ciphertext_raw, true);
         $crypttext = '';
         if (!@openssl_public_encrypt($AESSecretKey . $hmac, $crypttext, $public_key, OPENSSL_PKCS1_PADDING) || $crypttext === '') {
-            throw new \RuntimeException('رمزنگاری RSA ایران‌کیش ناموفق بود؛ کلید عمومی را بررسی کنید.');
+            throw new \RuntimeException(__('IranKish RSA encryption failed. Check the public key.', 'parsigate'));
         }
         return ['data' => bin2hex($crypttext), 'iv' => bin2hex($iv)];
     }

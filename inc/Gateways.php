@@ -553,7 +553,7 @@ class Gateways
                             'type' => 'textarea',
                             'css' => 'direction: ltr; text-align: left; min-height: 150px;',
                             'default' => '',
-                            'description' => 'کلید عمومی ایران‌کیش را کامل، همراه با BEGIN PUBLIC KEY و END PUBLIC KEY، وارد کنید. بدنه Base64 کلید نیز قابل قبول است.',
+                            'description' => __('Enter the complete IranKish public key, including BEGIN PUBLIC KEY and END PUBLIC KEY. The raw Base64 key is also accepted.', 'parsigate'),
                             'desc_tip' => false,
                             'class' => 'pg-ltr-input'
                         ]
