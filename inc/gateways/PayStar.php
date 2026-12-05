@@ -24,9 +24,9 @@ class PayStar extends Base
 
         // Setup Headers
         $headers = [
-            'Content-Type' => 'application/json',
-            'Accept' => 'application/json',
-            'Authorization: Bearer ' . $args['gateway_id'],
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $args['gateway_id'],
         ];
 
         // Setup Request args
@@ -126,9 +126,9 @@ class PayStar extends Base
 
         // Setup Headers
         $headers = [
-            'Content-Type' => 'application/json',
-            'Accept' => 'application/json',
-            'Authorization: Bearer ' . $args['gateway_id'],
+            'Content-Type'  => 'application/json',
+            'Accept'        => 'application/json',
+            'Authorization' => 'Bearer ' . $args['gateway_id'],
         ];
 
         // Setup Request args
