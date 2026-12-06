@@ -550,9 +550,10 @@ class Gateways
                         ],
                         'pub_key' => [
                             'title' => __('Public Key', 'parsigate'),
-                            'type' => 'text',
+                            'type' => 'textarea',
+                            'css' => 'direction: ltr; text-align: left; min-height: 150px;',
                             'default' => '',
-                            'description' => __('Please enter the gateway public key.', 'parsigate'),
+                            'description' => __('Enter the complete IranKish public key, including BEGIN PUBLIC KEY and END PUBLIC KEY. The raw Base64 key is also accepted.', 'parsigate'),
                             'desc_tip' => false,
                             'class' => 'pg-ltr-input'
                         ]
@@ -560,16 +561,16 @@ class Gateways
                     'pay' => function ($amount, $order, $option, $callback_url, $class) {
 
                         return [
-                            "pub_key" => $option['pub_key'],
-                            "password" => $option['password'],
-                            "acceptorId" => $option['acceptorId'],
+                            "pub_key" => ($option['pub_key'] ?? ''),
+                            "password" => ($option['password'] ?? ''),
+                            "acceptorId" => ($option['acceptorId'] ?? ''),
                             "amount" => $amount,
                             "billInfo" => null,
                             "requestId" => uniqid(),
                             "paymentId" => (string)$order->get_id(),
                             "requestTimestamp" => time(),
                             "revertUri" => $callback_url,
-                            "terminalId" => $option['terminal_id'],
+                            "terminalId" => ($option['terminal_id'] ?? ''),
                             "transactionType" => "Purchase"
                         ];
                     },
@@ -581,12 +582,13 @@ class Gateways
                         $tokenIdentity = (isset($request['post']['token']) ? sanitize_text_field($request['post']['token']) : '');
 
                         // Must be the payment started for this order (see is_issued_for_order)
-                        if ($tokenIdentity !== '' && !Gateways::is_issued_for_order($order, $tokenIdentity)) {
+                        if (($responseCode === '0' || $responseCode === '00' || $tokenIdentity !== '')
+                            && !Gateways::is_issued_for_order($order, $tokenIdentity)) {
                             return Gateways::not_issued_for_order_error();
                         }
 
                         return [
-                            'terminalId' => $option['terminal_id'],
+                            'terminalId' => ($option['terminal_id'] ?? ''),
                             'responseCode' => $responseCode,
                             'retrievalReferenceNumber' => $retrievalReferenceNumber,
                             'systemTraceAuditNumber' => $systemTraceAuditNumber,
