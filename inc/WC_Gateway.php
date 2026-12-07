@@ -399,12 +399,12 @@ class WC_Gateway extends \WC_Payment_Gateway
      */
     public static function order_received_url_for_visitor($order, string $owner_url = ''): string
     {
-        return self::order_received_url_for_owner($order, $owner_url, self::visitor_owns_order($order));
+        return self::order_received_url_for_owner( $order, $owner_url, self::visitor_owns_order( $order ) );
     }
 
-    private static function order_received_url_for_owner($order, string $owner_url, bool $owns_order): string
+    private static function order_received_url_for_owner( $order, string $owner_url, bool $owns_order ): string
     {
-        if ($owns_order) {
+        if ( $owns_order ) {
             return $owner_url !== '' ? $owner_url : $order->get_checkout_order_received_url();
         }
 
@@ -423,43 +423,43 @@ class WC_Gateway extends \WC_Payment_Gateway
 
     public function process_payment($order_id)
     {
-        if ($this->id !== 'irandargah') {
-            return $this->process_payment_unlocked($order_id);
+        if ( $this->id !== 'irandargah' ) {
+            return $this->process_payment_unlocked( $order_id );
         }
 
-        $id = (int)$order_id;
-        if (!compatibility\IranDargahIntegration::lock($id)) {
+        $id = (int) $order_id;
+        if ( ! compatibility\IranDargahIntegration::lock( $id ) ) {
             return $this->irandargah_busy();
         }
 
         try {
             // Construct a fresh order only after acquiring the lock.
-            clean_post_cache($id);
-            $order = new \WC_Order($id);
-            $order->read_meta_data(true);
-            if ($order->get_id() !== $id || $order->get_payment_method() !== $this->id || !$order->needs_payment()) {
+            clean_post_cache( $id );
+            $order = new \WC_Order( $id );
+            $order->read_meta_data( true );
+            if ( $order->get_id() !== $id || $order->get_payment_method() !== $this->id || ! $order->needs_payment() ) {
                 return $this->irandargah_busy();
             }
-            return $this->process_payment_unlocked($id, $order);
-        } catch (\Exception $e) {
+            return $this->process_payment_unlocked( $id, $order );
+        } catch ( \Exception $e ) {
             return $this->irandargah_busy();
         } finally {
-            compatibility\IranDargahIntegration::unlock($id);
+            compatibility\IranDargahIntegration::unlock( $id );
         }
     }
 
     private function irandargah_busy()
     {
-        $message = __('IranDargah payment requires review before continuing.', 'parsigate');
-        wc_add_notice($message, 'error');
+        $message = __( 'IranDargah payment requires review before continuing.', 'parsigate' );
+        wc_add_notice( $message, 'error' );
         return ['result' => 'failure', 'messages' => $message, 'reload' => false];
     }
 
-    private function process_payment_unlocked($order_id, $order = null)
+    private function process_payment_unlocked( $order_id, $order = null )
     {
 
         $option = WooCommerce::get_gateway_option($this->id);
-        $order = $order ?: wc_get_order($order_id);
+        $order = $order ?: wc_get_order( $order_id );
         $amount = $this->get_amount($order);
 
         $class = new Gateway($this->driver);
@@ -499,12 +499,12 @@ class WC_Gateway extends \WC_Payment_Gateway
             ];
         }
 
-        $filtered_params = apply_filters('parsigate_gateway_process_payment_params', $params, $order, $this->id);
+        $filtered_params = apply_filters( 'parsigate_gateway_process_payment_params', $params, $order, $this->id );
         // Do not dispatch a different request than the persisted IranDargah attempt.
-        if ($this->id === 'irandargah' && ($filtered_params !== $params || !compatibility\IranDargahIntegration::holds_lock((int)$order->get_id()))) {
+        if ( $this->id === 'irandargah' && ( $filtered_params !== $params || ! compatibility\IranDargahIntegration::holds_lock( (int) $order->get_id() ) ) ) {
             return $this->irandargah_busy();
         }
-        $pay = $class->pay($filtered_params);
+        $pay = $class->pay( $filtered_params );
 
         do_action('parsigate_gateway_after_process_payment', $pay, $order, $this->id, $class, wp_is_json_request());
 
@@ -530,10 +530,10 @@ class WC_Gateway extends \WC_Payment_Gateway
         }
 
         // IranDargah has already persisted and read back its bound authority in after_pay().
-        if ($this->id === 'irandargah' && !compatibility\IranDargahIntegration::holds_lock((int)$order->get_id())) {
+        if ( $this->id === 'irandargah' && ! compatibility\IranDargahIntegration::holds_lock( (int) $order->get_id() ) ) {
             return $this->irandargah_busy();
         }
-        if ($this->id !== 'irandargah' && isset($pay['data']['authority']) && !empty($pay['data']['authority']) && apply_filters('parsigate_save_authority', true, $this->id) === true) {
+        if ( $this->id !== 'irandargah' && isset( $pay['data']['authority'] ) && ! empty( $pay['data']['authority'] ) && apply_filters( 'parsigate_save_authority', true, $this->id ) === true ) {
 
             $order->update_meta_data('authority', $pay['data']['authority']);
             $order->save();
@@ -614,8 +614,8 @@ class WC_Gateway extends \WC_Payment_Gateway
     public function redirect_to_gateway($order, $request)
     {
         // IranDargah uses a validated direct URL, never this generic POST form.
-        if ($this->id === 'irandargah') {
-            wp_die(esc_html__('Invalid order id.', 'parsigate'), '', ['response' => 403]);
+        if ( $this->id === 'irandargah' ) {
+            wp_die( esc_html__( 'Invalid order id.', 'parsigate' ), '', ['response' => 403] );
         }
         $redirect_url = isset($request['get']['url'])
             ? esc_url_raw(urldecode($request['get']['url']))
@@ -646,25 +646,25 @@ class WC_Gateway extends \WC_Payment_Gateway
 
     public function verify_payment($order, $request)
     {
-        if ($this->id !== 'irandargah') {
-            return $this->verify_payment_unlocked($order, $request);
+        if ( $this->id !== 'irandargah' ) {
+            return $this->verify_payment_unlocked( $order, $request );
         }
 
-        $id = (int)$order->get_id();
-        if (!compatibility\IranDargahIntegration::lock($id)) {
-            wp_die(esc_html__('IranDargah payment requires review before continuing.', 'parsigate'), '', ['response' => 503]);
+        $id = (int) $order->get_id();
+        if ( ! compatibility\IranDargahIntegration::lock( $id ) ) {
+            wp_die( esc_html__( 'IranDargah payment requires review before continuing.', 'parsigate' ), '', ['response' => 503] );
         }
         try {
-            clean_post_cache($id);
-            $fresh = new \WC_Order($id);
-            $fresh->read_meta_data(true);
-            return $this->verify_payment_unlocked($fresh, $request);
+            clean_post_cache( $id );
+            $fresh = new \WC_Order( $id );
+            $fresh->read_meta_data( true );
+            return $this->verify_payment_unlocked( $fresh, $request );
         } finally {
-            compatibility\IranDargahIntegration::unlock($id);
+            compatibility\IranDargahIntegration::unlock( $id );
         }
     }
 
-    private function verify_payment_unlocked($order, $request)
+    private function verify_payment_unlocked( $order, $request )
     {
         // The callback must belong to an order that was placed with this gateway.
         if ($order->get_payment_method() !== $this->id) {
@@ -706,11 +706,11 @@ class WC_Gateway extends \WC_Payment_Gateway
             return;
         }
 
-        $filtered_params = apply_filters('parsigate_gateway_verify_payment_params', $params, $order, $this->id);
-        if ($this->id === 'irandargah' && ($filtered_params !== $params || !compatibility\IranDargahIntegration::holds_lock((int)$order->get_id()))) {
-            wp_die(esc_html__('IranDargah payment requires review before continuing.', 'parsigate'), '', ['response' => 503]);
+        $filtered_params = apply_filters( 'parsigate_gateway_verify_payment_params', $params, $order, $this->id );
+        if ( $this->id === 'irandargah' && ( $filtered_params !== $params || ! compatibility\IranDargahIntegration::holds_lock( (int) $order->get_id() ) ) ) {
+            wp_die( esc_html__( 'IranDargah payment requires review before continuing.', 'parsigate' ), '', ['response' => 503] );
         }
-        $verify = $class->verify($filtered_params);
+        $verify = $class->verify( $filtered_params );
 
         do_action('parsigate_gateway_after_verify_payment', $verify, $order, $this->id, wp_is_json_request(), $request);
 
@@ -729,36 +729,36 @@ class WC_Gateway extends \WC_Payment_Gateway
         }
 
         // Fail closed if the IranDargah database connection lost its lock.
-        if ($this->id === 'irandargah' && !compatibility\IranDargahIntegration::holds_lock((int)$order->get_id())) {
-            wp_die(esc_html__('IranDargah payment requires review before continuing.', 'parsigate'), '', ['response' => 503]);
+        if ( $this->id === 'irandargah' && ! compatibility\IranDargahIntegration::holds_lock( (int) $order->get_id() ) ) {
+            wp_die( esc_html__( 'IranDargah payment requires review before continuing.', 'parsigate' ), '', ['response' => 503] );
         }
 
         // IranDargah needs the original ownership before payment hooks change the session.
-        $owns_order = $this->id === 'irandargah' && self::visitor_owns_order($order);
+        $owns_order = $this->id === 'irandargah' && self::visitor_owns_order( $order );
 
         // A successful bank Verify does not guarantee WooCommerce saved the payment.
-        if ($this->id === 'irandargah') {
+        if ( $this->id === 'irandargah' ) {
             $confirmed = false;
             try {
-                if (true === $order->payment_complete($transaction_id)) {
-                    $id = (int)$order->get_id();
-                    clean_post_cache($id);
-                    $saved = new \WC_Order($id);
+                if ( true === $order->payment_complete( $transaction_id ) ) {
+                    $id = (int) $order->get_id();
+                    clean_post_cache( $id );
+                    $saved = new \WC_Order( $id );
                     $confirmed = $saved->get_id() === $id && $saved->is_paid()
-                        && $saved->get_payment_method('edit') === $this->id
-                        && (string)$saved->get_transaction_id('edit') === (string)$transaction_id
-                        && $saved->get_date_paid('edit') !== null
-                        && compatibility\IranDargahIntegration::holds_lock($id);
+                        && $saved->get_payment_method( 'edit' ) === $this->id
+                        && (string) $saved->get_transaction_id( 'edit' ) === (string) $transaction_id
+                        && $saved->get_date_paid( 'edit' ) !== null
+                        && compatibility\IranDargahIntegration::holds_lock( $id );
                 }
-            } catch (\Throwable $e) {
+            } catch ( \Throwable $e ) {
                 // Do not announce success when the completion outcome is uncertain.
                 $confirmed = false;
             }
-            if (!$confirmed) {
-                wp_die(esc_html__('IranDargah payment requires review before continuing.', 'parsigate'), '', ['response' => 503]);
+            if ( ! $confirmed ) {
+                wp_die( esc_html__( 'IranDargah payment requires review before continuing.', 'parsigate' ), '', ['response' => 503] );
             }
         } else {
-            $order->payment_complete($transaction_id);
+            $order->payment_complete( $transaction_id );
         }
 
         // Add Order Note
@@ -770,7 +770,7 @@ class WC_Gateway extends \WC_Payment_Gateway
         }
 
         // Preserve the established behavior for existing gateways.
-        if ($this->id !== 'irandargah' || ($owns_order && WC()->cart)) {
+        if ( $this->id !== 'irandargah' || ( $owns_order && WC()->cart ) ) {
             WC()->cart->empty_cart();
         }
 
@@ -783,11 +783,11 @@ class WC_Gateway extends \WC_Payment_Gateway
         do_action('parsigate_gateway_completed_payment', $order, $transaction_id, $this->id, $verify);
 
         // Only IranDargah changes the first-success redirect policy in this feature.
-        $return_url = $this->get_return_url($order);
-        if ($this->id === 'irandargah') {
-            $return_url = self::order_received_url_for_owner($order, $return_url, $owns_order);
+        $return_url = $this->get_return_url( $order );
+        if ( $this->id === 'irandargah' ) {
+            $return_url = self::order_received_url_for_owner( $order, $return_url, $owns_order );
         }
-        wp_safe_redirect($return_url);
+        wp_safe_redirect( $return_url );
         exit;
     }
 
