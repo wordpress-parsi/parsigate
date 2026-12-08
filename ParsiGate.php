@@ -295,6 +295,7 @@ class ParsiGate
         require_once self::$plugin_path . '/inc/gateways/Pasargad.php';
         require_once self::$plugin_path . '/inc/gateways/PayPing.php';
         require_once self::$plugin_path . '/inc/gateways/PayStar.php';
+        require_once self::$plugin_path . '/inc/gateways/IranDargah.php';
         require_once self::$plugin_path . '/inc/gateways/Saderat.php';
         require_once self::$plugin_path . '/inc/gateways/Sep.php';
         require_once self::$plugin_path . '/inc/gateways/Shepa.php';
@@ -319,6 +320,7 @@ class ParsiGate
         require_once self::$plugin_path . '/inc/compatibility/ZarinPlus.php';
         require_once self::$plugin_path . '/inc/compatibility/CardToCard.php';
         require_once self::$plugin_path . '/inc/compatibility/Test.php';
+        require_once self::$plugin_path . '/inc/compatibility/IranDargahIntegration.php';
 
         // Custom Table
         if (is_admin() and !class_exists('WP_List_Table')) {
