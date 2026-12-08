@@ -8,6 +8,7 @@
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ParsiGate\gateways\IranDargah;
+use ParsiGate\compatibility\IranDargahIntegration as Integration;
 
 require_once __DIR__ . '/../../inc/gateways/IranDargah.php';
 
@@ -335,5 +336,49 @@ final class IranDargahTest extends TestCase {
 				]
 			)
 		);
+	}
+
+	/** Load the integration without booting WordPress in the isolated test. */
+	private function load_integration(): void {
+		if ( ! function_exists( 'add_action' ) ) {
+			function add_action( ...$args ) {
+				// No hook dispatch is needed for these pure contract tests.
+			}
+		}
+		require_once __DIR__ . '/../../inc/compatibility/IranDargahIntegration.php';
+	}
+
+	/** The same attempt can be replayed, but not changed or expired. */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_attempt_replay_contract(): void {
+		$this->load_integration();
+		$identity = array(
+			'environment' => 'sandbox',
+			'amount' => 100000,
+			'provider_order_id' => 'ORDER-42',
+			'callback_hash' => hash( 'sha256', 'https://shop.invalid/cb' ),
+			'credential_fingerprint' => str_repeat( 'a', 64 ),
+		);
+		$attempt = $identity + array( 'state' => 'prepared', 'created_at' => 100000, 'idempotency_key' => 'pg07-fixture-key' );
+		$this->assertTrue( Integration::replayable( $attempt, $identity, 100000 ) );
+		$this->assertTrue( Integration::replayable( $attempt, $identity, 186399 ) );
+		$this->assertFalse( Integration::replayable( $attempt, $identity, 186400 ) );
+		$this->assertFalse( Integration::replayable( $attempt, $identity, 99999 ) );
+		$this->assertFalse( Integration::replayable( $attempt, array_replace( $identity, array( 'amount' => 120000 ) ), 100001 ) );
+		$this->assertFalse( Integration::replayable( $attempt, array_replace( $identity, array( 'credential_fingerprint' => str_repeat( 'b', 64 ) ) ), 100001 ) );
+		$created = array_replace( $attempt, array( 'state' => 'created', 'authority' => 'AUTH42', 'gateway_url' => 'https://sandbox.irandargah.com/startpay/AUTH42' ) );
+		$this->assertTrue( Integration::replayable( $created, $identity, 100001 ) );
+		$this->assertFalse( Integration::replayable( array_replace( $created, array( 'authority' => 'OTHER' ) ), $identity, 100001 ) );
+	}
+
+	/** The stored environment chooses credentials independently of the current toggle. */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function test_attempt_environment_contract(): void {
+		$this->load_integration();
+		$option = array( 'sandbox' => 'no', 'sandbox_token' => 'idg_test_fixture', 'api_token' => 'idg_live_fixture', 'sandbox_secret_key' => 'fixture-sandbox', 'secret_key' => 'fixture-live', 'signature_version' => '1' );
+		$this->assertSame( array( 'environment' => 'sandbox', 'token' => 'idg_test_fixture', 'secret_key' => 'fixture-sandbox', 'signature_version' => '1' ), Integration::credentials( $option, 'sandbox' ) );
+		$this->assertSame( array( 'environment' => 'production', 'token' => 'idg_live_fixture', 'secret_key' => 'fixture-live', 'signature_version' => '1' ), Integration::credentials( $option, 'production' ) );
 	}
 }
