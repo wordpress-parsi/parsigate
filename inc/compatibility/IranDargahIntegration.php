@@ -8,6 +8,7 @@
 namespace ParsiGate\compatibility;
 
 use ParsiGate\gateways\IranDargah as Driver;
+use ParsiGate\WooCommerce;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -311,6 +312,85 @@ final class IranDargahIntegration {
 			'authority' => $stored
 		];
 	}
+
+	/** Snapshot the order fields that authorize this payment, without storing credentials. */
+	public static function order_state( $order ): array {
+		return array(
+			'status'      => $order->get_status( 'edit' ),
+			'total'       => $order->get_total( 'edit' ),
+			'currency'    => $order->get_currency( 'edit' ),
+			'method'      => $order->get_payment_method( 'edit' ),
+			'customer'    => $order->get_customer_id( 'edit' ),
+			'key'         => $order->get_order_key( 'edit' ),
+			'transaction' => $order->get_transaction_id( 'edit' ),
+			'paid'        => $order->get_date_paid( 'edit' ) !== null,
+			'attempt'     => $order->get_meta( self::META, true, 'edit' ),
+			'authority'   => $order->get_meta( 'authority', true, 'edit' ),
+		);
+	}
+
+	/** Reload one order through CRUD, including when HPOS raw data caching is enabled. */
+	public static function load_order( int $id ) {
+		try {
+			clean_post_cache( $id );
+			$util = \Automattic\WooCommerce\Utilities\OrderUtil::class;
+			if ( is_callable( array( $util, 'custom_orders_table_datastore_cache_enabled' ) ) && $util::custom_orders_table_datastore_cache_enabled() ) {
+				$cache = wc_get_container()->get( \Automattic\WooCommerce\Caching\WPCacheEngine::class );
+				// Clear only the target order, not the entire cache group or database.
+				foreach ( array( 'orders_data', 'orders_meta' ) as $group ) {
+					$cache->delete_cached_object( (string) $id, $group );
+					if ( $cache->is_cached( (string) $id, $group ) ) {
+						return null;
+					}
+				}
+			}
+			$fresh = new \WC_Order( $id );
+			$fresh->read_meta_data( true );
+			return $fresh->get_id() === $id ? $fresh : null;
+		} catch ( \Throwable $e ) {
+			return null;
+		}
+	}
+
+	/** Check persisted and effective terminal settings without relying on the option cache. */
+	public static function credentials_match( array $params ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Another request can change this exact option while the current process retains its old alloptions cache.
+		$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'woocommerce_irandargah_settings' ) );
+		if ( '' !== $wpdb->last_error || ! is_string( $raw ) ) {
+			return false;
+		}
+		$persisted = maybe_unserialize( $raw );
+		$effective = WooCommerce::get_gateway_option( 'irandargah' );
+		if ( ! is_array( $persisted ) || ! is_array( $effective ) ) {
+			return false;
+		}
+		$credentials = self::credentials( $persisted, $params['environment'] );
+		return $credentials === self::credentials( $effective, $params['environment'] )
+			&& $credentials === array_intersect_key( $params, $credentials );
+	}
+
+	/** Reload and compare the bound order before accepting a remote payment result. */
+	public static function current_order( $order, array $state, array $params, ?array $request = null ) {
+		$id = (int) $order->get_id();
+		try {
+			if ( ! self::holds_lock( $id ) ) {
+				return null;
+			}
+			$fresh = self::load_order( $id );
+			if ( ! $fresh || 'irandargah' !== $fresh->get_payment_method() || ! $fresh->needs_payment() || $fresh->is_paid()
+				|| $state !== self::order_state( $fresh ) || $state !== self::order_state( $order ) ) {
+				return null;
+			}
+			if ( null !== $request && $params !== self::verify_args( $params['amount'], $fresh, WooCommerce::get_gateway_option( 'irandargah' ), $request ) ) {
+				return null;
+			}
+			return self::credentials_match( $params ) && self::holds_lock( $id ) ? $fresh : null;
+		} catch ( \Throwable $e ) {
+			return null;
+		}
+	}
+
 }
 
 add_action( 'parsigate_gateway_after_process_payment', [ IranDargahIntegration::class, 'after_pay' ], 10, 3 );
