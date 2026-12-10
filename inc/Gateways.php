@@ -11,6 +11,7 @@ use ParsiGate\gateways\IranKish;
 use ParsiGate\gateways\Jibit;
 use ParsiGate\gateways\Mellat;
 use ParsiGate\gateways\Melli;
+use ParsiGate\gateways\NovinoPay;
 use ParsiGate\gateways\Parsian;
 use ParsiGate\gateways\ParsPal;
 use ParsiGate\gateways\PayStar;
@@ -968,6 +969,64 @@ class Gateways
                             'card_number' => $card_number,
                             'tracking_code' => $tracking_code,
                             'ref_num' => $ref_num
+                        ];
+                    }
+                ]
+            ],
+            'novinopay' => [
+                'title' => __('NovinoPay', 'parsigate'),
+                'class' => NovinoPay::class,
+                'website' => 'novinopay.com',
+                'type' => 'intermediary',
+                'usage' => ['woocommerce'],
+                'woocommerce' => [
+                    'settings' => [
+                        'merchant_id' => [
+                            'title' => __('Merchant ID', 'parsigate'),
+                            'type' => 'text',
+                            'default' => '',
+                            'description' => __('Please enter the gateway merchant id.', 'parsigate'),
+                            'desc_tip' => false,
+                            'class' => 'pg-ltr-input'
+                        ]
+                    ],
+                    'pay' => function ($amount, $order, $option, $callback_url, $class) {
+
+                        $name = $order->get_billing_company();
+                        if (!empty($order->get_billing_first_name()) || !empty($order->get_billing_last_name())) {
+                            $name = trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
+                        }
+
+                        $mobile = '';
+                        $billing_phone = eng_number($order->get_billing_phone());
+                        if (!empty($billing_phone) and preg_match('/^09\d{9}$/', $mobile)) {
+                            $mobile = $billing_phone;
+                        }
+
+                        return [
+                            'merchant_id' => ($option['merchant_id'] ?? ''),
+                            'amount' => $amount,
+                            'callback_url' => $callback_url,
+                            'callback_method' => 'GET',
+                            'invoice_id' => (string)$order->get_id(),
+                            'description' => WooCommerce::get_order_description($order, 'novinopay'),
+                            "plugin" => "ParsiGate",
+                            'name' => $name,
+                            'mobile' => $mobile
+                        ];
+                    },
+                    'verify' => function ($amount, $order, $option, $class, $request) {
+
+                        $PaymentStatus = isset($request['get']['PaymentStatus']) ? sanitize_text_field($request['get']['PaymentStatus']) : '';
+                        $Authority = isset($request['get']['Authority']) ? sanitize_text_field($request['get']['Authority']) : '';
+                        $InvoiceID = isset($request['get']['InvoiceID']) ? sanitize_text_field($request['get']['InvoiceID']) : '';
+
+                        return [
+                            'merchant_id' => ($option['merchant_id'] ?? ''),
+                            'amount' => $amount,
+                            'PaymentStatus' => $PaymentStatus,
+                            'Authority' => $Authority,
+                            'InvoiceID' => $InvoiceID,
                         ];
                     }
                 ]
