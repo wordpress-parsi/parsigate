@@ -15,6 +15,7 @@ use ParsiGate\gateways\NovinoPay;
 use ParsiGate\gateways\Parsian;
 use ParsiGate\gateways\ParsPal;
 use ParsiGate\gateways\PayStar;
+use ParsiGate\gateways\Sepal;
 use ParsiGate\gateways\Vandar;
 use ParsiGate\gateways\Pasargad;
 use ParsiGate\gateways\PayPing;
@@ -1027,6 +1028,67 @@ class Gateways
                             'PaymentStatus' => $PaymentStatus,
                             'Authority' => $Authority,
                             'InvoiceID' => $InvoiceID,
+                        ];
+                    }
+                ]
+            ],
+            'sepal' => [
+                'title' => __('Sepal', 'parsigate'),
+                'class' => Sepal::class,
+                'website' => 'sepal.ir',
+                'type' => 'intermediary',
+                'usage' => ['woocommerce'],
+                'woocommerce' => [
+                    'sandbox' => true,
+                    'settings' => [
+                        'apiKey' => [
+                            'title' => __('apiKey', 'parsigate'),
+                            'type' => 'text',
+                            'default' => '',
+                            'description' => __('Please enter the gateway apiKey.', 'parsigate'),
+                            'desc_tip' => false,
+                            'class' => 'pg-ltr-input'
+                        ],
+                    ],
+                    'pay' => function ($amount, $order, $option, $callback_url, $class) {
+
+                        $name = $order->get_billing_company();
+                        if (!empty($order->get_billing_first_name()) || !empty($order->get_billing_last_name())) {
+                            $name = trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
+                        }
+
+                        $mobile = '';
+                        $billing_phone = eng_number($order->get_billing_phone());
+                        if (!empty($billing_phone) and preg_match('/^09\d{9}$/', $mobile)) {
+                            $mobile = $billing_phone;
+                        }
+
+                        return [
+                            'sandbox' => isset($option['sandbox']) and $option['sandbox'] == 'yes',
+                            'apiKey' => ($option['apiKey'] ?? ''),
+                            'amount' => $amount,
+                            'callbackUrl' => $callback_url,
+                            'invoiceNumber' => (string)$order->get_id(),
+                            'callbackMethod' => 'post',
+                            'payerName' => $name,
+                            'payerMobile' => $mobile,
+                            'description' => WooCommerce::get_order_description($order, 'sepal')
+                        ];
+                    },
+                    'verify' => function ($amount, $order, $option, $class, $request) {
+
+                        $status = isset($request['post']['status']) ? sanitize_text_field($request['post']['status']) : '';
+                        $paymentNumber = isset($request['post']['paymentNumber']) ? sanitize_text_field($request['post']['paymentNumber']) : '';
+                        $invoiceNumber = isset($request['post']['invoiceNumber']) ? sanitize_text_field($request['post']['invoiceNumber']) : '';
+                        $referenceNumber = isset($request['post']['referenceNumber']) ? sanitize_text_field($request['post']['referenceNumber']) : '';
+
+                        return [
+                            'sandbox' => isset($option['sandbox']) and $option['sandbox'] == 'yes',
+                            'apiKey' => ($option['apiKey'] ?? ''),
+                            'status' => $status,
+                            'paymentNumber' => $paymentNumber,
+                            'invoiceNumber' => $invoiceNumber,
+                            'referenceNumber' => $referenceNumber
                         ];
                     }
                 ]
