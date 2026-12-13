@@ -296,6 +296,7 @@ class ParsiGate
         require_once self::$plugin_path . '/inc/gateways/PayPing.php';
         require_once self::$plugin_path . '/inc/gateways/PayStar.php';
         require_once self::$plugin_path . '/inc/gateways/NovinoPay.php';
+        require_once self::$plugin_path . '/inc/gateways/Sepal.php';
         require_once self::$plugin_path . '/inc/gateways/Saderat.php';
         require_once self::$plugin_path . '/inc/gateways/Sep.php';
         require_once self::$plugin_path . '/inc/gateways/Shepa.php';

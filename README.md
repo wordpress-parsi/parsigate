@@ -101,6 +101,7 @@ Parsigate is a free and open-source WooCommerce plugin that supports multiple Ir
 - Vandar
 - PayStar
 - NovinoPay
+- Sepal
 
 ### Offline Gateway
 - Card to Card
