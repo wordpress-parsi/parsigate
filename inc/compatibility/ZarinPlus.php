@@ -64,7 +64,7 @@ class ZarinPlus extends Base
             return $lists;
         }
 
-        // Check multi Gateways ZarinPal Lists
+        // Check multi Gateways ZarinPlus Lists
         $settings = $this->wc();
         if (isset($settings['lists']) and is_array($settings['lists']) and !empty($settings['lists'])) {
             foreach ($settings['lists'] as $item) {
