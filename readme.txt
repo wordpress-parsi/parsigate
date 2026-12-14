@@ -30,7 +30,7 @@ Built with WordPress and WooCommerce standards in mind, ParsiGate focuses on per
 ## Supported Gateways:
 * Bank gateways: Mellat, Parsian, Pasargad, Sadaad, Melli, Behpardakht, Asan Pardakht, Saman, Saderat, Eghtesad Novin, Iran Kish, Sepehr
 * Installment gateways: SnappPay, Tara, Digipay, Azki, ZarinPlus
-* Intermediary gateways: Zibal, Zarinpal, PayPing, ParsPal, Jibit, Vandar, Aghayepardakht, Shepa
+* Intermediary gateways: Zibal, Zarinpal, PayPing, ParsPal, Jibit, Vandar, Aghayepardakht, Shepa, IranDargah
 * Offline gateways: Card to Card (customer uploads the payment receipt, the order is put on hold for manual review)
 * Test gateway for simulating purchases without a bank account
 * Unified settings interface integrated with the Parsidate plugin
@@ -69,6 +69,19 @@ Depending on the selected gateway, the plugin may transmit the following informa
 No payment-related data is transmitted unless a customer initiates a payment.
 
 The Card to Card and Test gateways do not contact any external service. Card to Card payment receipts uploaded by customers are stored privately on your own server (in `wp-content/uploads/parsigate-receipts`, outside the Media Library) and are only shown to shop managers on the order screen.
+
+= IranDargah =
+
+Online payments through IranDargah API v2. Configure separate production and sandbox credentials.
+
+Production: https://ipg.irandargah.com/
+Sandbox: https://sandbox.irandargah.com/
+Documentation: https://docs.irandargah.com/
+Website: https://irandargah.com/
+Terms: https://irandargah.com/policy/
+Privacy: https://irandargah.com/privacy/
+
+IranDargah sends the order ID, amount in rial, callback URL, API credential and payment authority for verification. No affiliate identifier or customer phone is sent. Create uses a deterministic order-bound idempotency key; the provider's retention window limits replay protection. Verify uses the authority saved by ParsiGate and the current order amount. If a payment is uncertain, expired, or credentials have changed, reconcile the transaction in the IranDargah panel before requesting another payment.
 
 = AqayePardakht =
 

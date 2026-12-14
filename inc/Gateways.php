@@ -8,6 +8,7 @@ use ParsiGate\gateways\Azkivam;
 use ParsiGate\gateways\CardToCard;
 use ParsiGate\gateways\DigiPay;
 use ParsiGate\gateways\IranKish;
+use ParsiGate\gateways\IranDargah;
 use ParsiGate\gateways\Jibit;
 use ParsiGate\gateways\Mellat;
 use ParsiGate\gateways\Melli;
@@ -904,6 +905,105 @@ class Gateways
                         ];
                     }
                 ]
+            ],
+            'irandargah'    => [
+                'title'       => __( 'IranDargah', 'parsigate' ),
+                'description' => __( 'Secure online payment through IranDargah.', 'parsigate' ),
+                'class'       => IranDargah::class,
+                'website'     => 'irandargah.com',
+                'type'        => 'intermediary',
+                'usage'       => [ 'woocommerce' ],
+                'woocommerce' => [
+                    'sandbox'  => true,
+                    'settings' => [
+                        'irandargah_links'   => [
+                            'title'       => __( 'IranDargah links', 'parsigate' ),
+                            'type'        => 'title',
+                            'description' => '<a href="https://panel.irandargah.com/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'IranDargah panel', 'parsigate' ) . '</a> | <a href="https://panel.irandargah.com/register" target="_blank" rel="noopener noreferrer">' . esc_html__( 'IranDargah registration', 'parsigate' ) . '</a> | <a href="https://docs.irandargah.com/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'IranDargah documentation', 'parsigate' ) . '</a>',
+                        ],
+                        'api_token'          => [
+                            'title'       => __( 'IranDargah production API token', 'parsigate' ),
+                            'type'        => 'password',
+                            'default'     => '',
+                            'description' => __( 'Enter the production token from the IranDargah panel.', 'parsigate' ),
+                            'class'       => 'pg-ltr-input',
+                        ],
+                        'sandbox_token'      => [
+                            'title'       => __( 'IranDargah sandbox API token', 'parsigate' ),
+                            'type'        => 'password',
+                            'default'     => '',
+                            'description' => __( 'Enter a separate sandbox token from IranDargah.', 'parsigate' ),
+                            'class'       => 'pg-ltr-input',
+                        ],
+                        'secret_key'         => [
+                            'title'       => __( 'IranDargah production signing key', 'parsigate' ),
+                            'type'        => 'password',
+                            'default'     => '',
+                            'description' => __( 'Optional signing key for terminals with request signing enabled.', 'parsigate' ),
+                            'class'       => 'pg-ltr-input',
+                        ],
+                        'sandbox_secret_key' => [
+                            'title'       => __( 'IranDargah sandbox signing key', 'parsigate' ),
+                            'type'        => 'password',
+                            'default'     => '',
+                            'description' => __( 'Optional signing key for terminals with request signing enabled.', 'parsigate' ),
+                            'class'       => 'pg-ltr-input',
+                        ],
+                        'signature_version'  => [
+                            'title'       => __( 'IranDargah signature version', 'parsigate' ),
+                            'type'        => 'select',
+                            'default'     => '2',
+                            'options'     => [
+                                '1' => '1',
+                                '2' => '2'
+                            ],
+                            'description' => __( 'Version 2 includes a unique nonce in the request signature.', 'parsigate' ),
+                            'class'       => 'wc-enhanced-select',
+                        ],
+                    ],
+                    'pay' => function ($amount, $order, $option, $callback_url, $class) {
+                        if ($order->get_payment_method() !== 'irandargah' || !$order->needs_payment() || $order->is_paid() || !$order->get_order_key()
+                            || !preg_match('/^[0-9]+(?:\.0+)?$/D', (string)$order->get_total())
+                            || !in_array(strtolower($order->get_currency()), ['irr', 'rial', 'ریال', 'irt', 'toman', 'iran toman', 'iranian toman', 'iran-toman', 'iran_toman', 'تومان', 'تومان ایران', 'irhr', 'irht'], true)) {
+                            return new \WP_Error('parsigate_irandargah_review', __('IranDargah payment requires review before continuing.', 'parsigate'));
+                        }
+
+                        $sandbox = ($option['sandbox'] ?? 'no') === 'yes';
+                        return [
+                            'environment' => $sandbox ? 'sandbox' : 'production',
+                            'token' => $option[$sandbox ? 'sandbox_token' : 'api_token'] ?? '',
+                            'secret_key' => $option[$sandbox ? 'sandbox_secret_key' : 'secret_key'] ?? '',
+                            'signature_version' => $option['signature_version'] ?? '2',
+                            'amount' => $amount,
+                            'order_id' => 'pg-' . substr(hash('sha256', home_url('/')), 0, 12) . '-' . $order->get_id(),
+                            'callback_url' => $callback_url,
+                            'idempotency_key' => hash('sha256', 'irandargah:' . $order->get_order_key())
+                        ];
+                    },
+                    'verify' => function ($amount, $order, $option, $class, $request) {
+                        $authority = $request['post']['authority'] ?? '';
+                        if (!IranDargah::valid_authority($authority) || !Gateways::is_issued_for_order($order, $authority)) {
+                            return Gateways::not_issued_for_order_error();
+                        }
+
+                        if (!$order->needs_payment() || !in_array($request['post']['status_code'] ?? null, ['201', '100', 201, 100], true)
+                            || ($request['post']['order_id'] ?? null) !== 'pg-' . substr(hash('sha256', home_url('/')), 0, 12) . '-' . $order->get_id()
+                            || !preg_match('/^[0-9]+(?:\.0+)?$/D', (string)$order->get_total())
+                            || !in_array(strtolower($order->get_currency()), ['irr', 'rial', 'ریال', 'irt', 'toman', 'iran toman', 'iranian toman', 'iran-toman', 'iran_toman', 'تومان', 'تومان ایران', 'irhr', 'irht'], true)) {
+                            return new \WP_Error('parsigate_irandargah_review', __('IranDargah payment requires review before continuing.', 'parsigate'));
+                        }
+
+                        $sandbox = ($option['sandbox'] ?? 'no') === 'yes';
+                        return [
+                            'environment' => $sandbox ? 'sandbox' : 'production',
+                            'token' => $option[$sandbox ? 'sandbox_token' : 'api_token'] ?? '',
+                            'secret_key' => $option[$sandbox ? 'sandbox_secret_key' : 'secret_key'] ?? '',
+                            'signature_version' => $option['signature_version'] ?? '2',
+                            'authority' => $authority,
+                            'amount' => $amount
+                        ];
+                    }
+                ],
             ],
             'paystar' => [
                 'title' => __('PayStar', 'parsigate'),
