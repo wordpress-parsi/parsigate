@@ -1021,3 +1021,91 @@ msgstr ""
 
 #~ msgid "Always display"
 #~ msgstr "همیشه نمایش بده"
+
+#: inc/Gateways.php:935
+msgid "Enter a separate sandbox token from IranDargah."
+msgstr "توکن جداگانه محیط آزمایشی را از ایران‌درگاه وارد کنید."
+
+#: inc/Gateways.php:928
+msgid "Enter the production token from the IranDargah panel."
+msgstr "توکن محیط عملیاتی را از پنل ایران‌درگاه وارد کنید."
+
+#: inc/gateways/IranDargah.php:266
+msgid "Invalid IranDargah payment parameters."
+msgstr "پارامترهای پرداخت ایران‌درگاه نامعتبر هستند."
+
+#: inc/gateways/IranDargah.php:348 inc/gateways/IranDargah.php:352 inc/gateways/IranDargah.php:367
+msgid "Invalid response from IranDargah."
+msgstr "پاسخ دریافتی از ایران‌درگاه نامعتبر است."
+
+#: inc/Gateways.php:910
+msgid "IranDargah"
+msgstr "ایران‌درگاه"
+
+#: inc/gateways/IranDargah.php:342
+msgid "IranDargah could not be reached. Payment status is unknown."
+msgstr "ارتباط با ایران‌درگاه برقرار نشد. وضعیت پرداخت نامشخص است."
+
+#: inc/Gateways.php:922
+msgid "IranDargah documentation"
+msgstr "مستندات ایران‌درگاه"
+
+#: inc/Gateways.php:920
+msgid "IranDargah links"
+msgstr "پیوندهای ایران‌درگاه"
+
+#: inc/Gateways.php:922
+msgid "IranDargah panel"
+msgstr "پنل ایران‌درگاه"
+
+#: inc/gateways/IranDargah.php:398
+msgid "IranDargah payment data could not be verified."
+msgstr "اطلاعات پرداخت ایران‌درگاه قابل تأیید نبود."
+
+#: inc/gateways/IranDargah.php:357
+msgid "IranDargah payment request was not confirmed."
+msgstr "درخواست پرداخت ایران‌درگاه تأیید نشد."
+
+#: inc/Gateways.php:968 inc/Gateways.php:993
+msgid "IranDargah payment requires review before continuing."
+msgstr "پیش از ادامه پرداخت ایران‌درگاه، وضعیت تراکنش باید بررسی شود."
+
+#: inc/Gateways.php:925
+msgid "IranDargah production API token"
+msgstr "توکن API عملیاتی ایران‌درگاه"
+
+#: inc/Gateways.php:939
+msgid "IranDargah production signing key"
+msgstr "کلید امضای عملیاتی ایران‌درگاه"
+
+#: inc/Gateways.php:922
+msgid "IranDargah registration"
+msgstr "ثبت‌نام در ایران‌درگاه"
+
+#: inc/gateways/IranDargah.php:362
+msgid "IranDargah response signature could not be verified."
+msgstr "امضای پاسخ ایران‌درگاه قابل تأیید نبود."
+
+#: inc/Gateways.php:932
+msgid "IranDargah sandbox API token"
+msgstr "توکن API آزمایشی ایران‌درگاه"
+
+#: inc/Gateways.php:946
+msgid "IranDargah sandbox signing key"
+msgstr "کلید امضای آزمایشی ایران‌درگاه"
+
+#: inc/Gateways.php:953
+msgid "IranDargah signature version"
+msgstr "نسخه امضای ایران‌درگاه"
+
+#: inc/Gateways.php:942 inc/Gateways.php:949
+msgid "Optional signing key for terminals with request signing enabled."
+msgstr "کلید امضای اختیاری برای پایانه‌هایی که امضای درخواست در آن‌ها فعال است."
+
+#: inc/Gateways.php:911
+msgid "Secure online payment through IranDargah."
+msgstr "پرداخت اینترنتی امن از طریق ایران‌درگاه."
+
+#: inc/Gateways.php:960
+msgid "Version 2 includes a unique nonce in the request signature."
+msgstr "نسخه ۲ یک مقدار یکتای یک‌بارمصرف (Nonce) را در امضای درخواست قرار می‌دهد."
