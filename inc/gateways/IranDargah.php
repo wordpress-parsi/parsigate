@@ -22,14 +22,14 @@ class IranDargah extends Base {
 	public const TEST_BASE = 'https://sandbox.irandargah.com';
 
 	/**
-     * Validate a rial amount without numeric coercion.
-     *
-     * @param mixed $value Amount supplied by the caller.
-     * @param string $environment Payment environment.
-     * @return int|null
-     */
+	 * Validate a rial amount without numeric coercion.
+	 *
+	 * @param mixed  $value Amount supplied by the caller.
+	 * @param string $environment Payment environment.
+	 * @return int|null
+	 */
 	public static function rial( $value, string $environment ): ?int {
-		if ( PHP_INT_SIZE < 8 || ! in_array( $environment, [ 'production', 'sandbox' ], true ) ) {
+		if ( PHP_INT_SIZE < 8 || ! in_array( $environment, array( 'production', 'sandbox' ), true ) ) {
 			return null;
 		}
 		if ( ! is_int( $value ) && ! is_string( $value ) ) {
@@ -45,22 +45,22 @@ class IranDargah extends Base {
 	}
 
 	/**
-     * Select the fixed API host.
-     *
-     * @param string $environment Payment environment.
-     * @return string
-     */
+	 * Select the fixed API host.
+	 *
+	 * @param string $environment Payment environment.
+	 * @return string
+	 */
 	public static function base_url( string $environment ): string {
 		return 'sandbox' === $environment ? self::TEST_BASE : ( 'production' === $environment ? self::LIVE_BASE : '' );
 	}
 
 	/**
-     * Validate the token shape and environment.
-     *
-     * @param mixed $token API token.
-     * @param string $environment Payment environment.
-     * @return bool
-     */
+	 * Validate the token shape and environment.
+	 *
+	 * @param mixed  $token API token.
+	 * @param string $environment Payment environment.
+	 * @return bool
+	 */
 	public static function valid_token( $token, string $environment ): bool {
 		if ( ! is_string( $token ) || '' === self::base_url( $environment ) ) {
 			return false;
@@ -75,7 +75,7 @@ class IranDargah extends Base {
 		$secret      = $args['secret_key'] ?? '';
 		$version     = $args['signature_version'] ?? '2';
 		return is_string( $environment ) && self::valid_token( $args['token'] ?? null, $environment )
-			&& is_string( $secret ) && strlen( $secret ) <= 512 && in_array( $version, [ '1', '2' ], true );
+			&& is_string( $secret ) && strlen( $secret ) <= 512 && in_array( $version, array( '1', '2' ), true );
 	}
 
 	/** Accept only an HTTPS callback URL without credentials or a fragment. */
@@ -88,53 +88,53 @@ class IranDargah extends Base {
 	}
 
 	/**
-     * Validate the documented key format.
-     *
-     * @param mixed $key Idempotency key.
-     * @return bool
-     */
+	 * Validate the documented key format.
+	 *
+	 * @param mixed $key Idempotency key.
+	 * @return bool
+	 */
 	public static function valid_idempotency_key( $key ): bool {
 		return is_string( $key ) && 1 === preg_match( '/^[A-Za-z0-9_-]{16,64}$/D', $key );
 	}
 
 	/**
-     * Validate an authority before comparing it.
-     *
-     * @param mixed $authority Provider authority.
-     * @return bool
-     */
+	 * Validate an authority before comparing it.
+	 *
+	 * @param mixed $authority Provider authority.
+	 * @return bool
+	 */
 	public static function valid_authority( $authority ): bool {
 		return is_string( $authority ) && preg_match( '/^[A-Za-z0-9_-]{1,128}$/D', $authority ) === 1;
 	}
 
 	/**
-     * Accept only the expected payment URL.
-     *
-     * @param mixed $url Provider payment URL.
-     * @param mixed $authority Provider authority.
-     * @param string $environment Payment environment.
-     * @return bool
-     */
+	 * Accept only the expected payment URL.
+	 *
+	 * @param mixed  $url Provider payment URL.
+	 * @param mixed  $authority Provider authority.
+	 * @param string $environment Payment environment.
+	 * @return bool
+	 */
 	public static function valid_redirect( $url, $authority, string $environment ): bool {
 		return is_string( $url ) && self::valid_authority( $authority ) && '' !== self::base_url( $environment )
 			&& hash_equals( self::base_url( $environment ) . '/startpay/' . $authority, $url );
 	}
 
 	/**
-     * Canonicalize query pairs for request signing.
-     *
-     * @param string $query Raw URL query.
-     * @return string
-     */
+	 * Canonicalize query pairs for request signing.
+	 *
+	 * @param string $query Raw URL query.
+	 * @return string
+	 */
 	public static function canonical_query( string $query ): string {
-		$pairs = [];
+		$pairs = array();
 		if ( '' !== $query ) {
 			foreach ( explode( '&', $query ) as $pair ) {
 				if ( '' === $pair ) {
 					continue;
 				}
 				$parts   = explode( '=', $pair, 2 );
-				$pairs[] = [ rawurlencode( urldecode( $parts[0] ) ), rawurlencode( urldecode( $parts[1] ?? '' ) ) ];
+				$pairs[] = array( rawurlencode( urldecode( $parts[0] ) ), rawurlencode( urldecode( $parts[1] ?? '' ) ) );
 			}
 		}
 		usort(
@@ -155,44 +155,44 @@ class IranDargah extends Base {
 	}
 
 	/**
-     * Calculate the version 2 request signature.
-     *
-     * @param string $secret Signing key.
-     * @param string $method HTTP method.
-     * @param string $path Request path.
-     * @param string $query Raw query.
-     * @param string $timestamp Unix timestamp.
-     * @param string $nonce Unique nonce.
-     * @param string $body Exact request body.
-     * @return string
-     */
+	 * Calculate the version 2 request signature.
+	 *
+	 * @param string $secret Signing key.
+	 * @param string $method HTTP method.
+	 * @param string $path Request path.
+	 * @param string $query Raw query.
+	 * @param string $timestamp Unix timestamp.
+	 * @param string $nonce Unique nonce.
+	 * @param string $body Exact request body.
+	 * @return string
+	 */
 	public static function sign_v2( string $secret, string $method, string $path, string $query, string $timestamp, string $nonce, string $body ): string {
-		return hash_hmac( 'sha256', implode( "\n", [ 'IRDG-HMAC-SHA256-V2', strtoupper( $method ), $path, self::canonical_query( $query ), $timestamp, $nonce, hash( 'sha256', $body ) ] ), $secret );
+		return hash_hmac( 'sha256', implode( "\n", array( 'IRDG-HMAC-SHA256-V2', strtoupper( $method ), $path, self::canonical_query( $query ), $timestamp, $nonce, hash( 'sha256', $body ) ) ), $secret );
 	}
 
 	/**
-     * Calculate the legacy request signature.
-     *
-     * @param string $secret Signing key.
-     * @param string $endpoint Endpoint name.
-     * @param string $body Exact request body.
-     * @param string $timestamp Unix timestamp.
-     * @return string
-     */
+	 * Calculate the legacy request signature.
+	 *
+	 * @param string $secret Signing key.
+	 * @param string $endpoint Endpoint name.
+	 * @param string $body Exact request body.
+	 * @param string $timestamp Unix timestamp.
+	 * @return string
+	 */
 	public static function sign_v1( string $secret, string $endpoint, string $body, string $timestamp ): string {
 		return hash_hmac( 'sha256', 'POST:' . $endpoint . ':' . $body . ':' . $timestamp, $secret );
 	}
 
 	/**
-     * Check response signature and freshness.
-     *
-     * @param string $body Exact response body.
-     * @param mixed $signature Response signature.
-     * @param mixed $timestamp Response timestamp.
-     * @param string $secret Signing key.
-     * @param int $now Current Unix timestamp.
-     * @return bool
-     */
+	 * Check response signature and freshness.
+	 *
+	 * @param string $body Exact response body.
+	 * @param mixed  $signature Response signature.
+	 * @param mixed  $timestamp Response timestamp.
+	 * @param string $secret Signing key.
+	 * @param int    $now Current Unix timestamp.
+	 * @return bool
+	 */
 	public static function valid_response_signature( string $body, $signature, $timestamp, string $secret, int $now ): bool {
 		if ( ! is_string( $signature ) || ! preg_match( '/^[a-f0-9]{64}$/D', $signature ) || ! is_string( $timestamp ) || ! preg_match( '/^[0-9]{1,12}$/D', $timestamp ) ) {
 			return false;
@@ -201,12 +201,12 @@ class IranDargah extends Base {
 	}
 
 	/**
-     * Create a payment.
-     *
-     * @param array $args Payment arguments.
-     * @return array
-     */
-	public function pay( array $args = [] ): array {
+	 * Create a payment.
+	 *
+	 * @param array $args Payment arguments.
+	 * @return array
+	 */
+	public function pay( array $args = array() ): array {
 		$environment = $args['environment'] ?? '';
 		if ( ! is_string( $environment ) ) {
 			return $this->invalid();
@@ -220,23 +220,23 @@ class IranDargah extends Base {
 		}
 
 		// Minimize PII: no mobile, card, customer name, affiliate, or external tracking.
-		$body = [
+		$body = array(
 			'amount'        => $amount,
 			'order_id'      => $order_id,
 			'callback_url'  => $callback,
 			'action'        => 'POST',
-			'direct_verify' => false
-		];
+			'direct_verify' => false,
+		);
 		return $this->request( 'payments', $args, $body, $key );
 	}
 
 	/**
-     * Verify a payment.
-     *
-     * @param array $args Verification arguments.
-     * @return array
-     */
-	public function verify( array $args = [] ): array {
+	 * Verify a payment.
+	 *
+	 * @param array $args Verification arguments.
+	 * @return array
+	 */
+	public function verify( array $args = array() ): array {
 		$environment = $args['environment'] ?? '';
 		$authority   = $args['authority'] ?? null;
 		if ( ! is_string( $environment ) || ! self::valid_authority( $authority ) ) {
@@ -249,32 +249,32 @@ class IranDargah extends Base {
 		return $this->request(
 			'verifications',
 			$args,
-			[
+			array(
 				'authority' => $authority,
-				'amount'    => $amount
-			],
+				'amount'    => $amount,
+			),
 			''
 		);
 	}
 
 	/**
-     * Return a generic validation error.
-     *
-     * @return array
-     */
+	 * Return a generic validation error.
+	 *
+	 * @return array
+	 */
 	private function invalid(): array {
 		return $this->error( __( 'Invalid IranDargah payment parameters.', 'parsigate' ) );
 	}
 
 	/**
-     * Send an API request and validate its response.
-     *
-     * @param string $endpoint API operation.
-     * @param array $args Terminal credentials and environment.
-     * @param array $body Request payload.
-     * @param string $key Idempotency key, when required.
-     * @return array
-     */
+	 * Send an API request and validate its response.
+	 *
+	 * @param string $endpoint API operation.
+	 * @param array  $args Terminal credentials and environment.
+	 * @param array  $body Request payload.
+	 * @param string $key Idempotency key, when required.
+	 * @return array
+	 */
 	private function request( string $endpoint, array $args, array $body, string $key ): array {
 		$environment = $args['environment'];
 		$token       = $args['token'] ?? null;
@@ -291,11 +291,11 @@ class IranDargah extends Base {
 			return $this->invalid();
 		}
 
-		$headers = [
+		$headers = array(
 			'Authorization' => 'Bearer ' . $token,
 			'Accept'        => 'application/json',
-			'Content-Type'  => 'application/json'
-		];
+			'Content-Type'  => 'application/json',
+		);
 		if ( '' !== $key ) {
 			$headers['Idempotency-Key'] = $key;
 		}
@@ -314,30 +314,30 @@ class IranDargah extends Base {
 
 		$response = wp_remote_post(
 			$url,
-			[
+			array(
 				'body'                => $raw,
 				'headers'             => $headers,
 				'timeout'             => 20,
 				'redirection'         => 0,
 				'sslverify'           => true,
 				'blocking'            => true,
-				'limit_response_size' => 1048577
-			]
+				'limit_response_size' => 1048577,
+			)
 		);
 
 		// Build a log-safe trace instead of returning provider-controlled content, secrets, authority or callback URLs.
-		$trace = [
+		$trace = array(
 			'url'      => $url,
-			'header'   => [
+			'header'   => array(
 				'Authorization' => '[REDACTED]',
-				'Content-Type'  => 'application/json'
-			],
-			'body'     => [
+				'Content-Type'  => 'application/json',
+			),
+			'body'     => array(
 				'amount'    => $body['amount'],
-				'operation' => $endpoint
-			],
-			'response' => []
-		];
+				'operation' => $endpoint,
+			),
+			'response' => array(),
+		);
 		if ( is_wp_error( $response ) ) {
 			return $this->error( __( 'IranDargah could not be reached. Payment status is unknown.', 'parsigate' ), $trace, 0 );
 		}
@@ -352,7 +352,7 @@ class IranDargah extends Base {
 			return $this->error( __( 'Invalid response from IranDargah.', 'parsigate' ), $trace, $http );
 		}
 		$status            = $json['status_code'] ?? null;
-		$trace['response'] = [ 'status_code' => is_int( $status ) ? $status : null ];
+		$trace['response'] = array( 'status_code' => is_int( $status ) ? $status : null );
 		if ( 200 !== $http || true !== ( $json['success'] ?? null ) ) {
 			return $this->error( __( 'IranDargah payment request was not confirmed.', 'parsigate' ), $trace, $http );
 		}
@@ -371,10 +371,10 @@ class IranDargah extends Base {
 			$expected = 'sandbox' === $environment ? 100 : 200;
 			if ( $expected === $status && is_array( $tx ) && self::valid_redirect( $tx['gateway_url'] ?? null, $tx['authority'] ?? null, $environment ) ) {
 				return $this->success(
-					[
+					array(
 						'authority' => $tx['authority'],
-						'redirect'  => $tx['gateway_url']
-					],
+						'redirect'  => $tx['gateway_url'],
+					),
 					$trace,
 					$http
 				);
@@ -385,10 +385,10 @@ class IranDargah extends Base {
 				$ref = $tx['ref_id'] ?? null;
 				if ( ( is_string( $ref ) || is_int( $ref ) ) && preg_match( '/^[A-Za-z0-9_-]{1,128}$/D', (string) $ref ) && '0' !== (string) $ref ) {
 					return $this->success(
-						[
+						array(
 							'transaction_id' => (string) $ref,
-							'paid_amount'    => $body['amount']
-						],
+							'paid_amount'    => $body['amount'],
+						),
 						$trace,
 						$http
 					);
